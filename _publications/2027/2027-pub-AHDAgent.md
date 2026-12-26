@@ -1,12 +1,12 @@
 ---
 title:          "AHD Agent: Agentic Reinforcement Learning for Automatic Heuristic Design"
-date:           2026-05-10 00:01:00 +0800
+date:           2027-01-01 00:01:00 +0800
 selected:       true
-# pub:            "Conference on Neural Information Processing Systems (NeurIPS)"
+pub:            "AAAI Conference on Artificial Intelligence (AAAI)"
 # pub_pre:        "Submitted to "
-pub_post:       'Under review.'
+# pub_post:       'Under review.'
 #pub_last:       ' <span class="badge badge-pill badge-publication badge-success">Spotlight</span>'
-pub_date:       "2026"
+pub_date:       "2027"
 
 abstract: >-
   The first tool-integrated multi-turn agentic framework for automatic algorithm design.
@@ -15,6 +15,7 @@ authors:
   - Haoze Lv*
   - Ning Lu*
   - Ziang Zhou
+  - Yew-Soon Ong
   - Shengcai Liu
 links:
   Paper: https://www.alphaxiv.org/abs/2605.08756

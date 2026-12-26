@@ -2,10 +2,6 @@ primary_name: "Ning Lu"
 secondary_name: "(卢宁)"
 navbar_name: "Ning Lu"
 
-slogan:
-  line_1: "Learning from the world,"
-  line_2: "guided by value."
-
 positions:
 - logo: /assets/images/photos/ant-group-ling-logo.svg
   name: Research Scientist · Ant Group, Ling Team
@@ -29,7 +25,7 @@ short_bio_text_justify: false
 short_bio: >-
   I am currently a Research Scientist with the Ling Team at Ant Group, focusing on agentic terminal coding.
   I received my Ph.D. in CSE from the Hong Kong University of Science and Technology (HKUST), where I was supervised by <a href="https://facultyprofiles.hkust.edu.hk/profiles.php?profile=cunsheng-ding-cding" target="_blank" rel="noopener">Prof. Cunsheng Ding</a>, <a href="https://dake98.github.io/" target="_blank" rel="noopener">Prof. Qi Wang</a>, and <a href="https://www.sustech.edu.cn/en/faculties/tangke.html" target="_blank" rel="noopener">Prof. Ke Tang</a> and focused on trustworthy language models.
-  Previously I was an intern researcher at Bytedance-Seed, where I focus on the Agentic Reinforcement Learning.
+  Previously, I was a research intern at ByteDance Seed, where I focused on agentic reinforcement learning.
   <p>
   </p>
   <p>
@@ -73,7 +69,8 @@ experience:
   logo: /assets/images/photos/ant-group-ling-logo.svg
   position: >-
     Research Scientist, focusing on coding agent post-training.<br/>
-    • Contributed to <a href="https://huggingface.co/inclusionAI/Ling-3.1-flash" target="_blank" rel="noopener"><b>Ling-3.1-flash</b></a> and was responsible for agentic terminal coding.
+    • Contributed to the <b>Ling</b> series (<a href="https://huggingface.co/inclusionAI/Ling-3.1-flash" target="_blank" rel="noopener"><b>3.1</b></a>, <a href="https://huggingface.co/inclusionAI/Ling-3.2-flash" target="_blank" rel="noopener"><b>3.2</b></a>, <a href="https://huggingface.co/inclusionAI/Ling-3.3-flash" target="_blank" rel="noopener"><b>3.3</b></a>).<br/>
+    • Driving agentic terminal coding capability development.
   date: Aug. 2026 - Present
 
 - name: "Tencent, Lightspeed Studio"

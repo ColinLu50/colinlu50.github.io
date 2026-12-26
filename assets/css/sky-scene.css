@@ -1,25 +1,21 @@
-/* Realtime sky, a foreground insect, and four unobtrusive time choices. */
+/* Realtime 24-hour sky, a foreground insect, and an intuitive cyclical 24-hour dial. */
 .home-hero.home-sky {
-  --sky-ink: #142737;
-  --sky-muted: #263b4a;
-  --sky-accent: #334f63;
-  --sky-title: #1b1a17;
-  --sky-thesis: #3d3933;
-  --sky-title-accent: #985033;
-  --sky-line: rgba(20, 39, 55, .26);
+  --sky-ink: #102232;
+  --sky-muted: #142737;
+  --sky-accent: #2c4a5e;
+  --sky-title: #171613;
+  --sky-thesis: #2c2823;
+  --sky-title-accent: #682d1b;
+  --sky-line: rgba(16, 34, 50, .30);
   --sky-paper: #f2f1ec;
   --sky-surface: rgba(246, 248, 249, .18);
   --sky-wash: 237, 241, 241;
   --sky-horizon: #f1f1ea;
   --sky-copy-gap: clamp(.85rem, calc(3svh - .5rem), 1.7rem);
-  /* Use the same measured header height as the page's top offset.
-     Content can still grow beyond one screen on short or narrow viewports. */
-  min-height: calc(100vh - var(--home-nav-height));
-  min-height: calc(100svh - var(--home-nav-height));
-  padding-top: clamp(1.25rem, calc(10svh - 4rem), 4.5rem);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: calc(var(--home-nav-height, 3.5rem) + clamp(1.25rem, calc(10svh - 4rem), 4.5rem));
   padding-bottom: 5.5rem;
-  /* Clipping without a scroll container prevents a focused insect near an edge
-     from scrolling the entire background inside the hero. */
   overflow: clip;
   color: var(--sky-ink);
   background: linear-gradient(180deg, rgb(var(--sky-wash)), var(--sky-horizon));
@@ -51,25 +47,99 @@
   --sky-horizon: #eee5d8;
 }
 .home-sky[data-sky-look="sunset"][data-sky-theme="day"] {
-  --sky-ink: #302c32;
-  --sky-muted: #3f3740;
-  --sky-accent: #654530;
+  --sky-ink: #1f1720;
+  --sky-muted: #261e28;
+  --sky-accent: #5e3824;
+  --sky-title-accent: #642c1c;
   --sky-wash: 243, 237, 231;
   --sky-horizon: #eddfd3;
 }
 .sky-atmosphere { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .sky-atmosphere[hidden] { display: none !important; }
-.home-sky .home-eyebrow, .home-sky .home-position, .home-sky .home-bio, .home-sky .home-portrait-caption { color: var(--sky-muted); }
+.home-sky .home-eyebrow, .home-sky .home-bio, .home-sky .home-portrait-caption { color: var(--sky-muted); }
+.home-sky .home-position { color: var(--sky-ink); }
 .home-sky .home-name-primary { color: var(--sky-title); }
 .home-sky .home-hero-thesis { color: var(--sky-thesis); }
 .home-sky .home-name-secondary, .home-sky .home-hero-thesis span { color: var(--sky-title-accent); }
 .home-sky .home-bio strong { color: var(--sky-ink); }
 .home-sky .home-bio a:hover { color: var(--sky-accent); }
-.home-sky .home-positions { border-color: var(--sky-accent); }
+/* Clean editorial left-rule block with a soft tinted warm-white wash (no glass) */
+.home-sky .home-positions {
+  border-left-color: var(--sky-accent);
+  background: linear-gradient(90deg, rgba(255, 253, 250, .64) 0%, rgba(248, 246, 241, .42) 100%);
+}
+.home-sky[data-sky-look="sunset"][data-sky-theme="day"] .home-positions {
+  background: linear-gradient(90deg, rgba(255, 249, 245, .62) 0%, rgba(252, 243, 237, .40) 100%);
+}
+.home-sky[data-sky-theme="night"] .home-positions {
+  background: linear-gradient(90deg, rgba(244, 247, 252, .12) 0%, rgba(236, 241, 248, .05) 100%);
+}
+/* Night logo optical clarity directly on the soft tinted wash */
+.home-sky[data-sky-theme="night"] .home-position img[src*="ant-group"] {
+  filter: brightness(0) invert(1) opacity(.92);
+}
+.home-sky[data-sky-theme="night"] .home-position img[src*="LOGO_UST"] {
+  filter: brightness(1.55) saturate(1.15) drop-shadow(0 0 3px rgba(255, 255, 255, .22));
+}
 .home-sky .home-bio a { border-color: var(--sky-line); }
-.home-sky .home-profile-links a { color: var(--sky-ink); border-color: var(--sky-line); background: var(--sky-surface); }
-.home-sky .home-profile-links a:first-child, .home-sky .home-profile-links a:hover { color: var(--sky-paper); border-color: var(--sky-ink); background: var(--sky-ink); }
-.home-sky .home-portrait { color: var(--sky-muted); background: var(--sky-surface); border-color: var(--sky-line); box-shadow: 0 18px 50px rgba(13, 32, 56, .12); }
+.home-sky .home-profile-links a {
+  color: var(--sky-ink);
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.home-sky .home-profile-links a:not(:first-child):hover {
+  color: var(--sky-title-accent);
+  background: transparent;
+  box-shadow: none;
+}
+.home-sky .home-profile-links a:first-child,
+.home-sky .home-profile-links a:first-child:hover {
+  color: var(--sky-paper);
+  background: var(--sky-ink);
+  box-shadow: 0 10px 24px -10px rgba(13, 32, 56, .28);
+}
+.home-sky[data-sky-theme="night"] .home-profile-links a:first-child {
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, .42);
+}
+.home-sky .home-portrait {
+  color: #38332c;
+  border-color: rgba(255, 255, 255, .58);
+  background: rgba(250, 247, 241, .52);
+  box-shadow:
+    0 18px 42px -16px rgba(18, 24, 34, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .72);
+  backdrop-filter: blur(10px) saturate(112%);
+  -webkit-backdrop-filter: blur(10px) saturate(112%);
+}
+.home-sky[data-sky-look="sunset"][data-sky-theme="day"] .home-portrait {
+  background: rgba(252, 245, 239, .48);
+  border-color: rgba(255, 248, 242, .54);
+}
+.home-sky[data-sky-theme="night"] .home-portrait {
+  color: #dce3eb;
+  border-color: rgba(240, 232, 222, .18);
+  background: rgba(34, 42, 54, .54);
+  box-shadow:
+    0 22px 48px -16px rgba(0, 0, 0, .44),
+    inset 0 1px 0 rgba(255, 255, 255, .14);
+  backdrop-filter: blur(10px) saturate(110%);
+  -webkit-backdrop-filter: blur(10px) saturate(110%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .home-sky .home-profile-links a,
+  .home-sky .home-portrait {
+    background: rgba(246, 248, 249, .92);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .home-sky[data-sky-theme="night"] .home-profile-links a,
+  .home-sky[data-sky-theme="night"] .home-portrait {
+    background: rgba(24, 38, 56, .92);
+  }
+}
+
 .sky-ant {
   position: absolute;
   z-index: 3;
@@ -100,23 +170,159 @@
 .sky-ant-stage[hidden] { display: none !important; }
 .sky-ant:focus-visible { outline: 1px dotted var(--sky-ink); outline-offset: -12px; }
 .sky-ant[hidden], .sky-controls[hidden], .sky-controls [hidden] { display: none !important; }
-.sky-controls { position: absolute; z-index: 4; bottom: 1.5rem; left: var(--home-gutter); color: var(--sky-ink); font-size: .72rem; }
-.sky-control-row, .sky-looks { display: flex; align-items: center; }
-.sky-control-row { gap: .7rem; }
-.sky-controls button { display: inline-flex; position: relative; align-items: center; justify-content: center; min-height: 36px; padding: 0; border: 0; color: inherit; background: none; font: inherit; cursor: pointer; }
-.sky-clock { font-variant-numeric: tabular-nums; letter-spacing: .035em; min-width: 3em; }
-.sky-look { width: 24px; }
-.sky-look-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--look-color); border: 1px solid rgba(255,255,255,.55); }
-.sky-look[aria-pressed="true"] .sky-look-dot { outline: 1px solid currentColor; outline-offset: 3px; }
-.sky-look[data-sky-look="dawn"] { --look-color: #e3c4a1; }
-.sky-look[data-sky-look="noon"] { --look-color: #82add0; }
-.sky-look[data-sky-look="sunset"] { --look-color: #d58a62; }
-.sky-look[data-sky-look="night"] { --look-color: #202d46; }
-.sky-controls :focus-visible { outline: 1px solid var(--sky-ink); outline-offset: 2px; border-radius: 50%; }
-.sky-controls .sky-clock-button:focus-visible { border-radius: 3px; }
+
+/* Cyclical 24-hour astronomical dial (06:00 left / 12:00 top / 18:00 right / 00:00 bottom) */
+.sky-controls {
+  position: absolute;
+  z-index: 4;
+  bottom: 1.25rem;
+  left: var(--home-gutter);
+  color: var(--sky-ink);
+  font-size: .72rem;
+}
+.sky-control-row {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+}
+.sky-dial {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sky-dial.is-dragging {
+  cursor: grabbing;
+}
+.sky-dial-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  /* 0deg = 12:00 top (noon), 90deg = 18:00 right (sunset), 180deg = 00:00 bottom (night), 270deg = 06:00 left (dawn) */
+  background: conic-gradient(
+    from 0deg,
+    rgba(130, 173, 208, .72) 0deg,
+    rgba(213, 138, 98, .75) 90deg,
+    rgba(32, 45, 70, .58) 180deg,
+    rgba(227, 196, 161, .75) 270deg,
+    rgba(130, 173, 208, .72) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  pointer-events: none;
+}
+.home-sky[data-sky-theme="night"] .sky-dial-ring {
+  background: conic-gradient(
+    from 0deg,
+    rgba(166, 204, 232, .52) 0deg,
+    rgba(228, 159, 118, .55) 90deg,
+    rgba(180, 198, 224, .34) 180deg,
+    rgba(232, 196, 155, .55) 270deg,
+    rgba(166, 204, 232, .52) 360deg
+  );
+}
+.sky-dial-tick {
+  position: absolute;
+  background: currentColor;
+  opacity: .34;
+  pointer-events: none;
+}
+.sky-dial-tick-n { top: 2px; left: 50%; width: 1px; height: 4px; transform: translateX(-50%); }
+.sky-dial-tick-s { bottom: 2px; left: 50%; width: 1px; height: 4px; transform: translateX(-50%); }
+.sky-dial-tick-e { right: 2px; top: 50%; width: 4px; height: 1px; transform: translateY(-50%); }
+.sky-dial-tick-w { left: 2px; top: 50%; width: 4px; height: 1px; transform: translateY(-50%); }
+
+.sky-dial-arm {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--dial-angle, 0deg));
+  pointer-events: none;
+  will-change: transform;
+}
+.sky-dial-knob {
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--sky-paper);
+  border-radius: 50%;
+  background: var(--sky-ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .24);
+  transform: translateX(-50%);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1);
+}
+.sky-dial:hover .sky-dial-knob,
+.sky-dial.is-dragging .sky-dial-knob {
+  transform: translateX(-50%) scale(1.24);
+}
+.sky-dial-core {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .32;
+  pointer-events: none;
+}
+
+.sky-controls button {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: .38rem;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.sky-clock {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+  min-width: 3.1em;
+  text-align: left;
+  opacity: .88;
+  transition: opacity .2s ease;
+}
+.sky-clock-button:hover .sky-clock { opacity: 1; }
+.sky-live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .55;
+  transition: opacity .25s ease, transform .25s ease;
+}
+.sky-controls[data-sky-manual="true"] .sky-live-dot {
+  opacity: .22;
+  transform: scale(.75);
+}
+.sky-controls[data-sky-manual="true"] .sky-clock-button:hover .sky-live-dot {
+  opacity: .95;
+  transform: scale(1.1);
+}
+.sky-dial:focus-visible {
+  outline: 1px solid var(--sky-ink);
+  outline-offset: 2px;
+}
+.sky-controls .sky-clock-button:focus-visible {
+  outline: 1px solid var(--sky-ink);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
 @media (max-width: 767px) {
-  .home-hero.home-sky { padding-top: clamp(2rem, 6svh, 4rem); padding-bottom: 6rem; }
+  .home-hero.home-sky { padding-top: calc(var(--home-nav-height, 3.5rem) + clamp(1.6rem, 5svh, 3.4rem)); padding-bottom: 6rem; }
   .home-sky h1 { font-size: clamp(3.4rem, 15vw, 5.3rem); }
   .sky-controls button { min-height: 44px; }
-  .sky-look { width: 26px; }
+  .sky-dial { width: 48px; height: 48px; }
 }

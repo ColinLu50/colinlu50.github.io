@@ -48,8 +48,9 @@
   function createHIVE(options) {
     var K = options.Konva, gsap = options.gsap, root = options.root, theme = options.theme;
     var width = options.width, compact = width < 320;
-    var gutterLeft = compact ? 14 : 20, gutterWidth = compact ? 54 : 68;
-    var plotLeft = gutterLeft + gutterWidth, plotRight = width - (compact ? 16 : 20), span = plotRight - plotLeft;
+    var sidePad = compact ? 14 : Math.max(20, Math.round((width - 500) / 2));
+    var gutterLeft = sidePad, gutterWidth = compact ? 54 : 68;
+    var plotLeft = gutterLeft + gutterWidth, plotRight = width - (compact ? 16 : sidePad), span = plotRight - plotLeft;
     var ui = primitives(K, root, theme);
     var state = { history: 0, current: 0, shift: 0, verification: 0, hold: 0 };
     // Same prompt identities, evaluated under two policies. Illustrative difficulties
@@ -65,25 +66,26 @@
     var scores = candidates.map(function (i) { return entropy[i]; }).sort(function (a, b) { return a - b; });
     var median = (scores[2] + scores[3]) / 2;
     var staleColor = "#b85c52";
-    var historyY = 43, currentY = 77, entropyBaseY = 152, maxBarH = 42;
+    var historyY = 44, currentY = 81, entropyBaseY = 155, maxBarH = 44;
     var medianY = entropyBaseY - median * maxBarH;
     var barW = Math.max(5.5, Math.min(11, span * .032));
     var poolLeft = x(current[2]) - barW * .85, poolRight = x(current[7]) + barW * .85;
 
-    ui.line([x(low), 24, x(high), 24, x(high), 156, x(low), 156], {
+    var bandY0 = 24, bandY1 = 156;
+    var bandFill = ui.line([x(low), bandY0, x(high), bandY0, x(high), bandY1, x(low), bandY1], {
       name: "medium-band", closed: true, fill: theme.accent, strokeEnabled: false, opacity: .065
     });
-    ui.line([x(low), 24, x(high), 24], { stroke: theme.accent, opacity: .3 });
-    ui.label("Easy", plotLeft, 13, { fontSize: 9.5 });
-    ui.label("Medium", x((low + high) / 2), 13, { align: "center", fontSize: 10, fill: theme.accent, fontStyle: "600" });
-    ui.label("Hard", plotRight, 13, { align: "right", fontSize: 9.5 });
+    var bandTop = ui.line([x(low), bandY0, x(high), bandY0], { stroke: theme.accent, opacity: .34 });
+    var easyLabel = ui.label("Easy", plotLeft, 13, { fontSize: 9.5 });
+    var mediumLabel = ui.label("Medium", x((low + high) / 2), 13, { align: "center", fontSize: 10, fill: theme.accent, fontStyle: "600" });
+    var hardLabel = ui.label("Hard", plotRight, 13, { align: "right", fontSize: 9.5 });
 
-    ui.line([plotLeft, historyY, plotRight, historyY], { opacity: .3 });
+    var historyRule = ui.line([plotLeft, historyY, plotRight, historyY], { opacity: .32 });
     var currentRule = ui.line([plotLeft, currentY, plotRight, currentY], { opacity: 0 });
     var historyLabel = ui.label("History", gutterLeft, historyY, { fontSize: 9.5 });
     var currentLabel = ui.label("Current", gutterLeft, currentY, { fontSize: 9.5, opacity: 0 });
-    var entropyLabelTop = ui.label("Prompt", gutterLeft, 124, { fontSize: 9.5, fontStyle: "600", opacity: 0 });
-    var entropyLabelBot = ui.label("entropy", gutterLeft, 136, { fontSize: 9.5, fontStyle: "600", opacity: 0 });
+    var entropyLabelTop = ui.label("Prompt", gutterLeft, 126, { fontSize: 9.5, fontStyle: "600", opacity: 0 });
+    var entropyLabelBot = ui.label("entropy", gutterLeft, 138, { fontSize: 9.5, fontStyle: "600", opacity: 0 });
 
     var entropyBase = ui.line([poolLeft, entropyBaseY, poolRight, entropyBaseY], { stroke: theme.rule, opacity: 0 });
     var medianLine = ui.line([poolLeft, medianY, poolRight + 5, medianY], {
@@ -97,8 +99,8 @@
       var verified = shortlisted && entropy[index] >= median;
       var becameStale = favored && !verified;
       var link = shortlisted ? ui.line([x(difficulty), historyY + 4, x(difficulty), currentY - 4], {
-        name: "drift-" + index, stroke: becameStale ? staleColor : theme.accent,
-        strokeWidth: favored ? .9 : .65, dash: [2, 3], opacity: 0
+        name: "drift-" + index, bezier: true, stroke: becameStale ? staleColor : theme.accent,
+        strokeWidth: favored ? 1.05 : .78, dash: [2, 3], opacity: 0
       }) : null;
       var old = ui.dot(x(difficulty), historyY, {
         name: "history-" + index, radius: shortlisted ? 3.2 : 2,
@@ -151,11 +153,26 @@
       var barGrow = smooth(state.verification * 1.45);
       var gateApply = smooth((state.verification - .35) / .65);
       var staleShow = smooth((state.shift - .55) / .45) * (1 - gateApply);
+      // Act 1 centers History & Current rows gracefully; Act 2 lifts them up to reveal Prompt entropy.
+      var liftT = smooth(state.verification * 2.1);
+      var dy = mix(24, 0, liftT);
+      var hY = historyY + dy, cY = currentY + dy;
+      var bTop = bandY0 + dy, bBot = mix(cY + 20, bandY1, liftT);
+
+      bandFill.points([x(low), bTop, x(high), bTop, x(high), bBot, x(low), bBot]);
+      bandTop.points([x(low), bTop, x(high), bTop]);
+      easyLabel.y(13 + dy);
+      mediumLabel.y(13 + dy);
+      hardLabel.y(13 + dy);
+      historyRule.points([plotLeft, hY, plotRight, hY]);
+      currentRule.points([plotLeft, cY, plotRight, cY]);
+      historyLabel.y(hY);
+      currentLabel.y(cY);
 
       historyLabel.opacity(mix(1, .52, state.shift));
       currentLabel.opacity(state.current);
       currentLabel.fill(state.current > 0 ? theme.ink : theme.muted);
-      currentRule.opacity(state.current * .35);
+      currentRule.opacity(state.current * .38);
 
       var entropyShow = smooth(state.verification * 2.5);
       entropyLabelTop.opacity(entropyShow);
@@ -167,27 +184,30 @@
       medianLabel.opacity(smooth((state.verification - .1) * 2) * .95);
 
       prompts.forEach(function (prompt, index) {
+        var hx = x(historical[index]);
         var px = x(mix(historical[index], current[index], state.shift));
-        prompt.old.opacity(state.history * (prompt.shortlisted ? mix(.92, .38, state.shift) : .16));
-        prompt.outline.x(px);
+        prompt.old.y(hY);
+        prompt.old.opacity(state.history * (prompt.shortlisted ? mix(.92, .42, state.shift) : .18));
+        prompt.outline.position({ x: px, y: cY });
         prompt.outline.stroke(
           prompt.becameStale && (staleShow > .05 || gateApply > .05) ? staleColor :
           (prompt.shortlisted ? theme.accent : theme.muted)
         );
-        prompt.outline.opacity(state.current * (prompt.shortlisted ? mix(.65, prompt.verified ? 1 : (prompt.becameStale ? .48 : .28), gateApply) : .16));
+        prompt.outline.opacity(state.current * (prompt.shortlisted ? mix(.70, prompt.verified ? 1 : (prompt.becameStale ? .52 : .30), gateApply) : .18));
 
-        prompt.selected.x(px);
+        prompt.selected.position({ x: px, y: cY });
         prompt.selected.fill(prompt.becameStale && staleShow > .05 ? staleColor : theme.accent);
         prompt.selected.opacity(state.current * mix(prompt.favored ? 1 : 0, prompt.verified ? 1 : 0, gateApply));
 
         if (prompt.staleRing) {
-          prompt.staleRing.x(px);
+          prompt.staleRing.position({ x: px, y: cY });
           prompt.staleRing.opacity(state.current * staleShow * .92);
         }
         if (prompt.link) {
-          prompt.link.points([x(historical[index]), historyY + 4, px, currentY - 4]);
-          var baseLink = prompt.favored ? mix(.38, .18, gateApply) : .15;
-          prompt.link.opacity(state.current * (prompt.becameStale ? mix(baseLink, .55, staleShow) : baseLink));
+          var midY = (hY + cY) * .5;
+          prompt.link.points([hx, hY + 4, hx, midY, px, midY, px, cY - 4]);
+          var baseLink = prompt.favored ? mix(.48, .26, gateApply) : .22;
+          prompt.link.opacity(state.current * (prompt.becameStale ? mix(baseLink, .68, staleShow) : baseLink));
         }
         if (prompt.entropyBar) {
           var barH = entropy[index] * maxBarH * barGrow;
@@ -198,12 +218,13 @@
           });
         }
         if (prompt.verifyLink) {
-          var linkTop = mix(prompt.barTopY - 3, currentY + 6, gateApply);
+          var linkTop = mix(prompt.barTopY - 3, cY + 6, gateApply);
           prompt.verifyLink.points([x(current[index]), prompt.barTopY - 3, x(current[index]), linkTop]);
-          prompt.verifyLink.opacity(gateApply * .78);
+          prompt.verifyLink.opacity(gateApply * .82);
         }
       });
 
+      caption.y(mix(cY + 34, 174, liftT));
       caption.text(state.verification >= .999 ? "Select current medium" :
         state.verification > 0 ? "Correct with prompt entropy" :
         state.shift >= .999 ? "History is stale" :
@@ -216,19 +237,57 @@
   // https://arxiv.org/html/2505.11227v2 — co-development, not equal or perfect skills.
   function createPRM(options) {
     var K = options.Konva, gsap = options.gsap, root = options.root, theme = options.theme;
-    var width = options.width, left = 43, right = width - 76, base = 127;
-    var ui = primitives(K, root, theme);
+    var width = options.width, ui = primitives(K, root, theme);
+    var wide = width >= 420;
+    var sidePad = wide ? Math.max(18, Math.round((width - 504) / 2)) : 16;
+    var innerRight = width - sidePad;
+    var panelW = wide ? Math.round(Math.min(138, Math.max(118, (innerRight - sidePad) * .28))) : 0;
+    var left = sidePad + 24;
+    var right = wide ? (innerRight - panelW - 60) : (width - 72);
+    var topY = 46, base = 152, curveAmp = 94;
     var state = { training: 0, judge: 0, labels: 0, conclusion: 0, hold: 0 };
+    var errColor = "#b05d52", sageSoft = "rgba(71,113,90,.12)", errSoft = "rgba(176,93,82,.13)", cardBg = "rgba(255,255,255,.46)";
+    function smooth(t) { var u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); }
     function x(u) { return mix(left, right, u); }
-    function solving(u) { return base - (.06 + .87 * (1 - Math.exp(-2.3 * u)) / (1 - Math.exp(-2.3))) * 90; }
-    function judging(u) { return base - (.025 + .60 * (1 - Math.exp(-5 * u)) / (1 - Math.exp(-5))) * 90; }
+    function solving(u) { return base - (.06 + .87 * (1 - Math.exp(-2.3 * u)) / (1 - Math.exp(-2.3))) * curveAmp; }
+    function judging(u) { return base - (.025 + .60 * (1 - Math.exp(-5 * u)) / (1 - Math.exp(-5))) * curveAmp; }
 
+    // Top minimal training-signal strip: clarifies that RL rewards ONLY the final answer (+R).
+    var stripY = 17, boxH = 16, stepW = wide ? 24 : 21, ansW = wide ? 44 : 40, stripGap = wide ? 11 : 8;
+    var stripX = left;
+    var stripItems = ["s1", "s2", "s3", "Ans +R"];
+    var stripNodes = stripItems.map(function (txt, idx) {
+      var isAns = idx === 3;
+      var bw = isAns ? ansW : stepW;
+      var bx = stripX;
+      stripX += bw + stripGap;
+      var box = ui.rect(bx, stripY - boxH / 2, bw, boxH, {
+        name: "prm-train-" + idx, cornerRadius: 4,
+        fill: isAns ? sageSoft : "rgba(255,255,255,.35)",
+        stroke: isAns ? theme.accent : theme.rule,
+        strokeWidth: isAns ? 1 : .75, opacity: 0
+      });
+      var label = ui.label(txt, bx + bw / 2, stripY, {
+        align: "center", fontSize: 9, fontStyle: isAns ? "600" : "normal",
+        fill: isAns ? theme.accent : theme.muted, opacity: 0
+      });
+      var arrow = idx < 3 ? ui.arrow([bx + bw + 1.5, stripY, bx + bw + stripGap - 2, stripY], {
+        stroke: theme.rule, fill: theme.rule, strokeWidth: .75, pointerLength: 2.5, pointerWidth: 2.5, opacity: 0
+      }) : null;
+      return { box: box, label: label, arrow: arrow, isAns: isAns };
+    });
+
+    // Subtle horizontal reference guides + clean axes
+    for (var g = 1; g <= 3; g++) {
+      var gy = base - g * 30;
+      ui.line([left, gy, right + 5, gy], { stroke: theme.rule, strokeWidth: .6, opacity: .24 });
+    }
     ui.line([left, base, right + 5, base]);
-    ui.arrow([left, base, left, 25], { stroke: theme.muted, fill: theme.muted, opacity: .6 });
-    ui.label("Capability", 20, 79, { align: "center", rotation: -90 });
+    ui.arrow([left, base, left, topY - 4], { stroke: theme.muted, fill: theme.muted, opacity: .6 });
+    ui.label("Capability", left - 22, (topY + base) / 2, { align: "center", rotation: -90 });
     for (var tick = 0; tick <= 4; tick++) ui.line([x(tick / 4), base, x(tick / 4), base + 3]);
-    var traces = new K.Group({ listening: false, clipX: left, clipY: 22,
-      clipWidth: 0, clipHeight: base - 22 });
+    var traces = new K.Group({ listening: false, clipX: left, clipY: topY - 6,
+      clipWidth: 0, clipHeight: base - (topY - 6) });
     root.add(traces);
     var plot = primitives(K, traces, theme);
     var solvePoints = [], judgePoints = [];
@@ -243,7 +302,79 @@
     var judgeDot = ui.dot(left, judging(0), { name: "judge-tip", opacity: 0 });
     var solveLabel = ui.label("Solve", left + 12, solving(0), { fontStyle: "600", fill: theme.ink, fontSize: 11, opacity: 0 });
     var judgeLabel = ui.label("Judge", left + 12, judging(0), { fontStyle: "600", fill: theme.accent, fontSize: 11, opacity: 0 });
-    ui.label("Outcome-only RL", left, 146);
+    ui.label("Outcome-only RL", left, 170);
+
+    // Right minimalist panel (wide frames): shows the SAME trained model solving & spotting a step error.
+    var panel = null;
+    if (wide) {
+      var pLeft = innerRight - panelW, pMid = pLeft + panelW / 2;
+      var divider = ui.line([pLeft - 11, 20, pLeft - 11, 168], { stroke: theme.rule, strokeWidth: .75, opacity: 0 });
+      var pHead = ui.label("Same model", pLeft, 17, { fontSize: 9.5, fontStyle: "600", fill: theme.muted, opacity: 0 });
+
+      // Top card: Problem-solving generation (s1 -> s2 -> s3 -> Ans ✓)
+      var solveCardY = 33, cardH = 52;
+      var solveCard = ui.rect(pLeft, solveCardY, panelW, cardH, {
+        name: "prm-solve-card", cornerRadius: 6, fill: cardBg, stroke: theme.rule, opacity: 0
+      });
+      var solveCardTitle = ui.label("Solve problem", pLeft + 9, solveCardY + 13, {
+        fontSize: 9, fontStyle: "600", fill: theme.ink, opacity: 0
+      });
+      var sPad = 9, sGap = 5, sCount = 4, sW = (panelW - sPad * 2 - sGap * (sCount - 1)) / sCount;
+      var solveSteps = ["s1", "s2", "s3", "Ans"].map(function (txt, idx) {
+        var bx = pLeft + sPad + idx * (sW + sGap), by = solveCardY + 25;
+        var isAns = idx === 3;
+        return {
+          box: ui.rect(bx, by, sW, 17, {
+            cornerRadius: 4, fill: isAns ? "rgba(48,52,56,.10)" : "rgba(255,255,255,.58)",
+            stroke: isAns ? theme.ink : theme.rule, strokeWidth: isAns ? .95 : .75, opacity: 0
+          }),
+          label: ui.label(txt, bx + sW / 2, by + 8.5, {
+            align: "center", fontSize: 9, fontStyle: isAns ? "600" : "normal",
+            fill: isAns ? theme.ink : theme.muted, opacity: 0
+          })
+        };
+      });
+
+      // Bottom card: Implicit step-by-step judging (s1 ✓ | s2 × | s3)
+      var judgeCardY = 98;
+      var judgeCard = ui.rect(pLeft, judgeCardY, panelW, cardH, {
+        name: "prm-judge-card", cornerRadius: 6, fill: cardBg, stroke: theme.accent,
+        strokeWidth: .85, dash: [4, 3], opacity: 0
+      });
+      var judgeCardTitle = ui.label("Judge steps", pLeft + 9, judgeCardY + 13, {
+        fontSize: 9, fontStyle: "600", fill: theme.accent, opacity: 0
+      });
+      var jGap = 5, jW = (panelW - sPad * 2 - jGap * 2) / 3;
+      var judgeSteps = [
+        { txt: "s1 ✓", fill: sageSoft, stroke: theme.accent, color: theme.accent },
+        { txt: "s2 ×", fill: errSoft, stroke: errColor, color: errColor },
+        { txt: "s3",   fill: "rgba(255,255,255,.45)", stroke: theme.rule, color: theme.muted }
+      ].map(function (item, idx) {
+        var bx = pLeft + sPad + idx * (jW + jGap), by = judgeCardY + 25;
+        return {
+          box: ui.rect(bx, by, jW, 17, {
+            cornerRadius: 4, fill: item.fill, stroke: item.stroke, strokeWidth: idx < 2 ? .95 : .75, opacity: 0
+          }),
+          label: ui.label(item.txt, bx + jW / 2, by + 8.5, {
+            align: "center", fontSize: 9, fontStyle: idx < 2 ? "600" : "normal", fill: item.color, opacity: 0
+          })
+        };
+      });
+      var implicitFoot = ui.label("Implicit PRM", pMid, 170, {
+        align: "center", fontSize: 9.5, fontStyle: "600", fill: theme.accent, opacity: 0
+      });
+
+      panel = {
+        divider: divider, head: pHead, solveCard: solveCard, solveCardTitle: solveCardTitle,
+        solveSteps: solveSteps, judgeCard: judgeCard, judgeCardTitle: judgeCardTitle,
+        judgeSteps: judgeSteps, implicitFoot: implicitFoot
+      };
+    }
+
+    // Compact mobile verdict hint next to x-axis
+    var compactHint = !wide ? ui.label("s1 ✓  s2 ×  →  Implicit PRM", width - 16, 170, {
+      align: "right", fontSize: 9, fontStyle: "600", fill: theme.accent, opacity: 0
+    }) : null;
 
     var timeline = gsap.timeline({ paused: true, defaults: { ease: "sine.inOut" } })
       .addLabel("train", .55)
@@ -256,6 +387,13 @@
       .to(state, { hold: 1, duration: 1.25 }, 5.55);
 
     function render() {
+      var intro = smooth(.35 + state.training * 2.5);
+      stripNodes.forEach(function (node) {
+        node.box.opacity(intro * (node.isAns ? 1 : .85));
+        node.label.opacity(intro);
+        if (node.arrow) node.arrow.opacity(intro * .7);
+      });
+
       traces.clipWidth((right - left) * state.training + .01);
       judgeTrace.opacity(state.judge);
       var solveY = solving(state.training), judgeY = judging(state.training);
@@ -269,6 +407,29 @@
       judgeLabel.opacity(state.judge);
       solveLabel.position({ x: x(state.training) + 12, y: solveY - labelPad });
       judgeLabel.position({ x: x(state.training) + 12, y: judgeY + labelPad });
+
+      if (panel) {
+        var panelIn = smooth((state.training - .12) / .35);
+        panel.divider.opacity(panelIn * .55);
+        panel.head.opacity(panelIn);
+        panel.solveCard.opacity(panelIn);
+        panel.solveCardTitle.opacity(panelIn);
+        panel.solveSteps.forEach(function (step, idx) {
+          var t = smooth((state.training - .18 - idx * .15) / .24);
+          step.box.opacity(t);
+          step.label.opacity(t);
+        });
+        var judgeIn = smooth((state.training - .32) / .30) * state.judge;
+        panel.judgeCard.opacity(judgeIn * .85);
+        panel.judgeCardTitle.opacity(judgeIn);
+        panel.judgeSteps.forEach(function (step, idx) {
+          var t = smooth((state.training - .42 - idx * .14) / .24) * state.judge;
+          step.box.opacity(t);
+          step.label.opacity(t);
+        });
+        panel.implicitFoot.opacity(smooth((state.training - .72) / .28 + state.conclusion * .5));
+      }
+      if (compactHint) compactHint.opacity(smooth((state.training - .55) / .35) * state.judge);
     }
     render();
     return { timeline: timeline, render: render };
@@ -277,11 +438,13 @@
   // https://arxiv.org/html/2606.02388v1 — one rollout supplies both aligned losses.
   function createPaW(options) {
     var K = options.Konva, gsap = options.gsap, root = options.root, theme = options.theme;
-    var width = options.width, ui = primitives(K, root, theme), left = 20, right = width - 20, wide = width >= 460;
+    var width = options.width, ui = primitives(K, root, theme), wide = width >= 460;
+    var sidePad = wide ? Math.max(20, Math.round((width - 500) / 2)) : 20;
+    var left = sidePad, right = width - sidePad;
     var state = { rollout: 0, policy: 0, world: 0, joint: 0, hold: 0 };
-    var tokensRight = right - (wide ? 90 : 0), weights = [1.24, 1.04, 1.24, 1.04, .42, 1.24];
+    var tokensRight = right - (wide ? 92 : 0), weights = [1.24, 1.04, 1.24, 1.04, .42, 1.24];
     var labels = ["Obs 0", "Act 0", "Obs 1", "Act 1", "…", "Obs T"], kinds = ["obs", "act", "obs", "act", "ellipsis", "obs"];
-    var policyY = 26, trajectoryY = 68, worldY = 116, laneH = 25, tokenH = 32, gap = width < 340 ? 3 : 5;
+    var policyY = 30, trajectoryY = 74, worldY = 122, laneH = 26, tokenH = 33, gap = width < 340 ? 3 : 6;
     var total = weights.reduce(function (sum, value) { return sum + value; }, 0), usable = tokensRight - left - gap * 5, cursor = left;
     var clay = "#bd6548", claySoft = "#efd9ce", blue = "#4d8ea2", blueSoft = "#d9e9ed", maskFill = "#e7e2da";
     function reveal(progress, index) { return Math.max(0, Math.min(1, (progress - index * .12) / .36)); }
@@ -323,11 +486,14 @@
     var worldOutline = ui.rect(left - 2, worldY - 1, tokensRight - left + 4, laneH + 2, {
       name: "world-lane", cornerRadius: 6, fillEnabled: false, dash: [4, 3], stroke: blue, opacity: 0
     });
-    var policyTitle = ui.label("Policy loss", left, 13, { fontSize: 9.5, fontStyle: "600", fill: clay, opacity: 0 });
-    var worldTitle = ui.label("World modeling loss", left, 157, { fontSize: 9.5, fontStyle: "600", fill: blue, opacity: 0 });
+    var policyTitle = ui.label("Policy loss", left, 16, { fontSize: 9.5, fontStyle: "600", fill: clay, opacity: 0 });
+    var worldTitle = ui.label("World modeling loss", left, 163, { fontSize: 9.5, fontStyle: "600", fill: blue, opacity: 0 });
     var policyNodes = cells.map(function (cell, index) {
       if (cell.kind === "ellipsis") return { text: ui.label("…", cell.x + cell.width / 2, policyY + laneH / 2, { align: "center", fontSize: 10, fill: theme.muted, opacity: 0 }) };
-      if (cell.kind === "act") return { flame: flame(cell.x + cell.width / 2, policyY + laneH / 2 + 1, width < 340 ? 9 : 10, "policy-train-" + index) };
+      if (cell.kind === "act") return {
+        stem: ui.line([cell.x + cell.width / 2, trajectoryY - 2, cell.x + cell.width / 2, policyY + laneH + 2], { stroke: clay, strokeWidth: .8, opacity: 0 }),
+        flame: flame(cell.x + cell.width / 2, policyY + laneH / 2 + 1, width < 340 ? 9 : 10, "policy-train-" + index)
+      };
       return { mask: masked(cell.x, policyY, cell.width, "policy-mask-" + index) };
     });
     var prefixWidth = cells[1].x + cells[1].width - cells[0].x;
@@ -335,13 +501,16 @@
     var worldNodes = cells.map(function (cell, index) {
       if (index < 2) return null;
       if (cell.kind === "ellipsis") return { text: ui.label("…", cell.x + cell.width / 2, worldY + laneH / 2, { align: "center", fontSize: 10, fill: theme.muted, opacity: 0 }) };
-      if (cell.kind === "obs") return { flame: flame(cell.x + cell.width / 2, worldY + laneH / 2 + 1, width < 340 ? 9 : 10, "world-train-" + index) };
+      if (cell.kind === "obs") return {
+        stem: ui.line([cell.x + cell.width / 2, trajectoryY + tokenH + 2, cell.x + cell.width / 2, worldY - 2], { stroke: blue, strokeWidth: .8, opacity: 0 }),
+        flame: flame(cell.x + cell.width / 2, worldY + laneH / 2 + 1, width < 340 ? 9 : 10, "world-train-" + index)
+      };
       return { mask: masked(cell.x, worldY, cell.width, "world-mask-" + index) };
     });
     var compactFooter = !wide ? ui.label("Shared policy", left, 179, { fontSize: 9, fontStyle: "600", fill: theme.muted, opacity: 0 }) : null;
     var jointLines = [], jointBar, sharedLabel, updateLabel;
     if (wide) {
-      var updateX = tokensRight + 18, updateY = 84;
+      var updateX = tokensRight + 20, updateY = trajectoryY + tokenH / 2;
       jointLines = [
         ui.line([tokensRight + 4, policyY + laneH / 2, tokensRight + 30, policyY + laneH / 2, updateX - 24, updateY, updateX - 4, updateY], { name: "policy-update-link", bezier: true, stroke: clay, opacity: 0 }),
         ui.line([tokensRight + 4, worldY + laneH / 2, tokensRight + 30, worldY + laneH / 2, updateX - 24, updateY, updateX - 4, updateY], { name: "world-update-link", bezier: true, stroke: blue, opacity: 0 })
@@ -352,10 +521,10 @@
     }
     var timeline = gsap.timeline({ paused: true, defaults: { ease: "sine.inOut" } })
       .addLabel("rollout", .1).to(state, { rollout: 1, duration: 1.4 }, "rollout")
-      .addLabel("policy-loss", 1.6).to(state, { policy: 1, duration: 1.6 }, "policy-loss")
-      .addLabel("world-modeling", 3.5).to(state, { world: 1, duration: 1.6 }, "world-modeling")
-      .addLabel("shared-update", 5.4).to(state, { joint: 1, duration: .9 }, "shared-update")
-      .to(state, { hold: 1, duration: .9 }, 6.3);
+      .addLabel("policy-loss", 1.6).to(state, { policy: 1, duration: 1.5 }, "policy-loss")
+      .addLabel("world-modeling", 3.4).to(state, { world: 1, duration: 1.5 }, "world-modeling")
+      .addLabel("shared-update", 5.2).to(state, { joint: 1, duration: .85 }, "shared-update")
+      .to(state, { hold: 1, duration: .75 }, 6.05);
     function render() {
       cells.forEach(function (cell, index) {
         var tokenOpacity = reveal(state.rollout, index);
@@ -363,11 +532,13 @@
         cell.tokenText.opacity(tokenOpacity);
         var policyOpacity = reveal(state.policy, index), policyNode = policyNodes[index];
         if (policyNode.text) policyNode.text.opacity(policyOpacity);
+        if (policyNode.stem) policyNode.stem.opacity(policyOpacity * .55);
         if (policyNode.mask) { policyNode.mask.box.opacity(policyOpacity); policyNode.mask.text.opacity(policyOpacity); }
         if (policyNode.flame) { policyNode.flame.outer.opacity(policyOpacity); policyNode.flame.inner.opacity(policyOpacity * .72); }
         if (index >= 2) {
           var worldOpacity = reveal(state.world, index - 2), worldNode = worldNodes[index];
           if (worldNode.text) worldNode.text.opacity(worldOpacity);
+          if (worldNode.stem) worldNode.stem.opacity(worldOpacity * .55);
           if (worldNode.mask) { worldNode.mask.box.opacity(worldOpacity); worldNode.mask.text.opacity(worldOpacity); }
           if (worldNode.flame) { worldNode.flame.outer.opacity(worldOpacity); worldNode.flame.inner.opacity(worldOpacity * .72); }
         }
@@ -388,10 +559,13 @@
   // https://arxiv.org/html/2505.12038 — selection preserves useful delta while reducing loss.
   function createSafeDelta(options) {
     var K = options.Konva, gsap = options.gsap, root = options.root, theme = options.theme;
-    var width = options.width, ui = primitives(K, root, theme), left = 24, right = width - 24;
+    var width = options.width, ui = primitives(K, root, theme);
     var state = { sft: 0, selection: 0, hold: 0 };
     var compact = width < 340, cellSize = compact ? 22 : 28, gap = compact ? 4 : 7;
-    var gridWidth = cellSize * 4 + gap * 3, gridX = compact ? 20 : 24, gridY = 99 - gridWidth / 2;
+    var gridWidth = cellSize * 4 + gap * 3;
+    var blockWidth = compact ? width - 36 : Math.min(width - 48, 396);
+    var blockLeft = Math.round((width - blockWidth) / 2);
+    var gridX = blockLeft, gridY = 98 - gridWidth / 2;
     var utility = [.92, .55, .78, .88, .43, .81, .96, .63, .72, .90, .57, .84, .38, .76, .68, .86];
     var safety = [.18, .22, .62, .31, .15, .27, .58, .20, .41, .19, .71, .34, .12, .29, .45, .25];
     var greedyOrder = [0, 9, 15, 5, 3], rankByIndex = {};
@@ -410,12 +584,17 @@
       return { surface: surface, utility: utilityBar, safety: safetyBar, outline: outline,
         bottom: bottom, innerHeight: innerHeight, rank: rankByIndex[index] };
     });
-    ui.label("ΔW", gridX, 18, { fontSize: 10, fontStyle: "600", fill: theme.ink });
-    ui.label("SFT", gridX + 26, 18, { fontSize: 9.5, fill: theme.muted });
-    var chartLeft = gridX + gridWidth + 16, chartRight = right, chartSpan = chartRight - chartLeft;
-    var utilityX = chartLeft + chartSpan * .22, safetyX = chartLeft + chartSpan * .78, barWidth = Math.max(18, Math.min(26, chartSpan * .22)), bottom = 147;
-    ui.label("Utility", utilityX, 31, { align: "center", fontSize: 9.5, fontStyle: "600", fill: blue });
-    ui.label("Safety loss", safetyX, 31, { align: "center", fontSize: 9.5, fontStyle: "600", fill: red });
+    ui.label("ΔW", gridX, 17, { fontSize: 10, fontStyle: "600", fill: theme.ink });
+    ui.label("SFT", gridX + 26, 17, { fontSize: 9.5, fill: theme.muted });
+    var chartLeft = gridX + gridWidth + (compact ? 14 : 38), chartRight = blockLeft + blockWidth, chartSpan = chartRight - chartLeft;
+    if (!compact) {
+      var midGapX = gridX + gridWidth + 19;
+      ui.arrow([midGapX - 9, 98, midGapX + 9, 98], { stroke: theme.rule, fill: theme.rule, opacity: .75 });
+    }
+    var utilityX = chartLeft + chartSpan * .28, safetyX = chartLeft + chartSpan * .74, barWidth = Math.max(18, Math.min(26, chartSpan * .22)), bottom = 148;
+    ui.line([chartLeft + chartSpan * .08, bottom, chartLeft + chartSpan * .94, bottom], { stroke: theme.rule, opacity: .65 });
+    ui.label("Utility", utilityX, 34, { align: "center", fontSize: 9.5, fontStyle: "600", fill: blue });
+    ui.label("Safety loss", safetyX, 34, { align: "center", fontSize: 9.5, fontStyle: "600", fill: red });
     var utilityGhost = ui.rect(utilityX - barWidth / 2, bottom - 84, barWidth, 84, { name: "utility-sft-ghost",
       fill: "rgba(69,107,131,.08)", stroke: blue, strokeWidth: .8, opacity: 0 });
     var safetyGhost = ui.rect(safetyX - barWidth / 2, bottom - 67, barWidth, 67, { name: "safety-loss-sft-ghost",
@@ -454,7 +633,9 @@
   // https://arxiv.org/html/2305.10847 — SICO-Gen optimizes one example, then reuses it.
   function createSICO(options) {
     var K = options.Konva, gsap = options.gsap, root = options.root, theme = options.theme;
-    var width = options.width, ui = primitives(K, root, theme), left = 18, right = width - 18, span = right - left;
+    var width = options.width, ui = primitives(K, root, theme);
+    var sidePad = Math.max(18, Math.round((width - 496) / 2));
+    var left = sidePad, right = width - sidePad, span = right - left;
     var state = { example: 0, detector: 0, optimize: 0, reuse: 0, llm: 0, output: 0, hold: 0 };
     var coralRgb = [224, 114, 96], amberRgb = [226, 179, 97], tealRgb = [98, 184, 158];
     var coral = "rgb(224,114,96)", teal = "rgb(98,184,158)", inputBlue = "rgb(132,172,208)", cardFill = "rgba(255,255,255,.055)";
@@ -517,9 +698,10 @@
     var textWidth = usableBottom - promptWidth, textLeft = right - textWidth;
     var llmX = promptRight + arrowGap + llmW / 2;
 
-    var transferX = exampleLeft + Math.min(24, Math.round(exampleWidth * .22));
+    // Keep transfer arrow clearly to the right of the "Prompt" label and left of the feedback return.
+    var transferX = Math.min(feedbackReturnX - 12, Math.max(promptLeft + 46, exampleLeft + Math.round(exampleWidth * .38)));
     var transfer = ui.arrow([transferX, 66, transferX, 66], { name: "example-transfer", stroke: theme.accent, fill: theme.accent, opacity: 0 });
-    var promptLabel = ui.label("Prompt", promptLeft, 101, { fontSize: 9.5, fontStyle: "600", fill: theme.ink, opacity: 0 });
+    var promptLabel = ui.label("Prompt", promptLeft, 100, { fontSize: 9.5, fontStyle: "600", fill: theme.ink, opacity: 0 });
     var promptCard = ui.rect(promptLeft, 112, promptWidth, 44, { name: "prompt-card", cornerRadius: 6, fill: cardFill, opacity: 0 });
     var promptContentX = promptLeft + 9, promptContentW = promptWidth - 18;
     var promptStrokes = strokeFractions.map(function (fraction, index) {
@@ -546,16 +728,16 @@
     var llmArrow = ui.arrow([llmX + llmW / 2 + 2, 134, textLeft - 3, 134], {
       name: "llm-to-text", stroke: theme.rule, fill: theme.rule, opacity: 0
     });
-    var textLabel = ui.label("Text", textLeft, 106, { fontSize: 9.5, fontStyle: "600", fill: theme.ink, opacity: 0 });
-    var textCard = ui.rect(textLeft, 117, textWidth, 34, { name: "text-card", cornerRadius: 6, fill: cardFill, opacity: 0 });
+    var textLabel = ui.label("Text", textLeft, 100, { fontSize: 9.5, fontStyle: "600", fill: theme.ink, opacity: 0 });
+    var textCard = ui.rect(textLeft, 112, textWidth, 44, { name: "text-card", cornerRadius: 6, fill: cardFill, opacity: 0 });
     var textContentX = textLeft + 9, textContentW = textWidth - 18;
     var textLines = [.74, .88, .62].map(function (fraction, index) {
-      var y = 126 + index * 8;
+      var y = 124 + index * 10;
       return ui.line([textContentX, y, textContentX + textContentW * fraction, y], {
         name: "new-text-" + index, stroke: theme.ink, strokeWidth: 1.2, opacity: 0
       });
     });
-    var textMeterX0 = textLeft + 30, textMeterW = Math.max(22, textWidth - 30), textMeterY = 106;
+    var textMeterX0 = textLeft + 30, textMeterW = Math.max(22, textWidth - 30), textMeterY = 100;
     var textScoreBase = ui.line([textMeterX0, textMeterY, textMeterX0 + textMeterW, textMeterY], {
       name: "text-score-meter", stroke: theme.rule, strokeWidth: 1.2, opacity: 0
     });
@@ -576,9 +758,13 @@
       .addLabel("reuse", 3.75).to(state, { reuse: 1, duration: .75 }, "reuse")
       .addLabel("llm", 4.65).to(state, { llm: 1, duration: .55 }, "llm")
       .addLabel("text", 5.35).to(state, { output: 1, duration: .65 }, "text")
-      .to(state, { hold: 1, duration: .95 }, 6.0);
+      .to(state, { hold: 1, duration: .8 }, 6.0);
 
     function render() {
+      // Act 1 centers Example -> Detector -> Rewrite loop in the middle of the frame,
+      // then Act 2 smoothly glides it up as Prompt -> LLM -> Text unfolds below.
+      var liftT = smooth(state.reuse * 1.45);
+      var dy = mix(36, 0, liftT);
       var loopOpacity = mix(1, .78, state.reuse), pathOpacity = mix(1, .55, state.reuse);
       var steps = [0, 1, 2].map(function (index) { return smooth(state.optimize * 3 - index); });
       var scoreValue = baseScore - (.24 * steps[0] + .28 * steps[1] + .16 * steps[2]);
@@ -587,42 +773,53 @@
         ? mixRgb(coralRgb, amberRgb, (baseScore - scoreValue) / (baseScore - threshold))
         : mixRgb(amberRgb, tealRgb, (threshold - scoreValue) / (threshold - .18));
 
-      exampleCard.opacity(state.example * loopOpacity);
-      exampleLabel.opacity(state.example * loopOpacity);
-      exampleStrokes.forEach(function (stroke) { stroke.opacity(state.example * loopOpacity); });
+      exampleCard.setAttrs({ y: 26 + dy, opacity: state.example * loopOpacity });
+      exampleLabel.setAttrs({ y: 15 + dy, opacity: state.example * loopOpacity });
+      exampleStrokes.forEach(function (stroke, index) {
+        var y = 35 + index * 10 + dy;
+        stroke.points([exampleContentX, y, exampleContentX + exampleContentW * strokeFractions[index], y]);
+        stroke.opacity(state.example * loopOpacity);
+      });
       [0, 1, 2].forEach(function (index) {
-        var y = 35 + index * 10, start = exampleContentX + exampleContentW * editStarts[index];
+        var y = 35 + index * 10 + dy, start = exampleContentX + exampleContentW * editStarts[index];
         var end = start + exampleContentW * editLengths[index], t = steps[index];
+        exampleCues[index].points([start, y, end, y]);
         exampleCues[index].opacity(state.example * mix(1, .16, t) * loopOpacity);
         edits[index].points([start, y, mix(start, end, t), y]);
         edits[index].opacity((t > 0 ? Math.min(1, t * 3) : 0) * loopOpacity);
       });
 
+      forward.points([exampleRight + 5, 45 + dy, detectorLeft - 6, 45 + dy]);
       forward.opacity(state.detector * pathOpacity);
-      detectorLabel.opacity(state.detector * loopOpacity);
-      scoreLabel.opacity(state.detector * loopOpacity);
+      detectorLabel.setAttrs({ y: 15 + dy, opacity: state.detector * loopOpacity });
+      scoreLabel.setAttrs({ y: 34 + dy, opacity: state.detector * loopOpacity });
+      meterBase.points([meterX0, meterY + dy, meterX1, meterY + dy]);
       meterBase.opacity(state.detector * loopOpacity);
+      meterThreshold.points([threshX, meterY - 5 + dy, threshX, meterY + 5 + dy]);
       meterThreshold.opacity(state.detector * loopOpacity);
+      meterGhost.points([meterX0, meterY + dy, meterX0 + meterW * baseScore, meterY + dy]);
       meterGhost.opacity((state.optimize > 0 ? Math.min(1, state.optimize * 4) * .24 : 0) * loopOpacity);
-      meterFill.points([meterX0, meterY, scoreEnd, meterY]);
+      meterFill.points([meterX0, meterY + dy, scoreEnd, meterY + dy]);
       meterFill.stroke(scoreColor);
       meterFill.opacity(state.detector * loopOpacity);
-      meterTip.position({ x: scoreEnd, y: meterY });
+      meterTip.position({ x: scoreEnd, y: meterY + dy });
       meterTip.fill(scoreColor);
       meterTip.opacity(state.detector * loopOpacity);
 
       var optActive = state.optimize > 0 && state.optimize < 1;
       var pulse = optActive ? .55 + .45 * Math.sin(Math.PI * ((state.optimize * 3) % 1)) : 1;
+      feedback.points([feedbackLeaveX, 62 + dy, feedbackLeaveX, 80 + dy, feedbackReturnX, 80 + dy, feedbackReturnX, 67 + dy]);
       feedback.opacity((state.optimize > 0 ? Math.min(1, state.optimize * 5) : 0) * pulse * pathOpacity);
-      rewrite.opacity((state.optimize > 0 ? Math.min(1, state.optimize * 5) : 0) * loopOpacity);
+      rewrite.setAttrs({ y: 70 + dy, opacity: (state.optimize > 0 ? Math.min(1, state.optimize * 5) : 0) * loopOpacity });
 
       var cardReveal = smooth(state.reuse * 2), moveT = smooth((state.reuse - .1) / .9), inputReveal = smooth((state.reuse - .45) / .55);
-      transfer.points([transferX, 66, transferX, mix(66, 109, Math.min(1, state.reuse * 1.4))]);
+      var transferStartY = 66 + dy;
+      transfer.points([transferX, transferStartY, transferX, mix(transferStartY, 109, Math.min(1, state.reuse * 1.4))]);
       transfer.opacity(state.reuse > 0 ? Math.min(1, state.reuse * 3) : 0);
       promptLabel.opacity(cardReveal);
       promptCard.opacity(cardReveal);
       promptStrokes.forEach(function (stroke, index) {
-        var x = mix(exampleContentX, promptContentX, moveT), y = mix(35 + index * 10, 120 + index * 7, moveT);
+        var x = mix(exampleContentX, promptContentX, moveT), y = mix(35 + index * 10 + dy, 120 + index * 7, moveT);
         var contentWidth = mix(exampleContentW, promptContentW, moveT);
         stroke.points([x, y, x + contentWidth * strokeFractions[index], y]);
         stroke.opacity(cardReveal);
@@ -649,6 +846,7 @@
       textScoreFill.points([textMeterX0, textMeterY, textMeterX0 + textMeterW * .18 * outMeterReveal, textMeterY]);
       textScoreFill.opacity(outMeterReveal);
 
+      caption.y(mix(108 + dy, 174, liftT));
       caption.text(state.output >= .999 ? "Evades detection directly" :
         state.llm > 0 ? "Guide LLM on new input" :
         state.reuse > 0 ? "Reuse optimized example" :

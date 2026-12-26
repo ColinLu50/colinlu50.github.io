@@ -210,7 +210,7 @@ export class AntRenderer {
   setLook(look) {
     this.setBlend(Object.fromEntries(Object.keys(lightLooks).map(key => [key, +(key === look)])));
   }
-  setBlend(weights) {
+  setBlend(weights, hour = null) {
     this.key.color.setRGB(0, 0, 0); this.key.intensity = 0;
     this.key.position.set(0, 0, 0);
     this.hemisphere.color.setRGB(0, 0, 0); this.hemisphere.intensity = 0;
@@ -221,6 +221,22 @@ export class AntRenderer {
       this.key.position.addScaledVector(light.position, weight);
       this.hemisphere.color.add(lightMix.copy(light.sky).multiplyScalar(weight));
       this.hemisphere.intensity += light.ambient * weight;
+    }
+    if (typeof hour === "number" && Number.isFinite(hour)) {
+      const h = ((hour % 24) + 24) % 24;
+      const sunTheta = ((h - 12.25) / 24) * Math.PI * 2;
+      const moonTheta = ((h - 0.25) / 24) * Math.PI * 2;
+      const nightW = weights.night || 0;
+      const dayW = 1 - nightW;
+      const sunX = Math.sin(sunTheta) * 175;
+      const sunAlt = Math.max(0, Math.cos(sunTheta));
+      const moonX = Math.sin(moonTheta) * 155;
+      const moonAlt = Math.max(0, Math.cos(moonTheta));
+      this.key.position.set(
+        sunX * dayW + moonX * nightW,
+        (24 + (1 - sunAlt) * 72) * dayW + (36 + (1 - moonAlt) * 54) * nightW,
+        (60 + sunAlt * 135) * dayW + (80 + moonAlt * 115) * nightW
+      );
     }
     this.grass.setBlend(weights, this.key.position);
   }

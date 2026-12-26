@@ -20,6 +20,8 @@
       this.width = 0;
       this.height = 0;
       this.dpr = 1;
+      this.focusGated = Boolean(viewport.closest && viewport.closest("[data-research-focus-gated]"));
+      this.focused = this.focusGated ? Boolean(viewport.closest("[data-research-focused='true']")) : true;
       this.visible = !("IntersectionObserver" in window);
       this.hasPlayed = false;
       this.playing = false;
@@ -83,12 +85,12 @@
         this.intersectionObserver = new window.IntersectionObserver(entries => {
           entries.forEach(entry => {
             this.visible = entry.isIntersecting;
-            if (this.visible) this.start(false);
+            if (this.visible && this.focused) this.start(false);
             else this.syncPlayback();
           });
         }, { threshold: .12 });
         this.intersectionObserver.observe(viewport);
-      } else this.start(false);
+      } else if (this.focused) this.start(false);
     }
 
     listen(target, event, handler) {
@@ -127,8 +129,10 @@
       this.width = width;
       this.height = height;
       this.dpr = dpr;
-      this.scale = Math.min(Math.max(width / 720, 1), height / CONTENT_HEIGHT);
-      this.offsetY = (height - CONTENT_HEIGHT * this.scale) / 2;
+      this.scale = Math.min(Math.max(width / 500, 1), height / CONTENT_HEIGHT, 1.42);
+      // Slight upward optical offset compensates for the top header bar inside taller TV frames.
+      var freeY = height - CONTENT_HEIGHT * this.scale;
+      this.offsetY = freeY * (height > 260 ? .42 : .5);
       if (this.stage) {
         // Re-layout only on resize; the timeline restores the current scene state.
         if (this.timeline) this.timeline.kill();
@@ -198,9 +202,30 @@
 
     syncPlayback() {
       if (!this.timeline) return;
-      var active = !this.destroyed && this.visible && !document.hidden && this.playing && !this.reduced;
+      var active = !this.destroyed && this.visible && this.focused && !document.hidden && this.playing && !this.reduced;
       if (active) this.timeline.play();
       else this.timeline.pause();
+    }
+
+    setFocus(isFocused) {
+      if (this.destroyed) return;
+      var next = Boolean(isFocused);
+      if (next === this.focused) return;
+      this.focused = next;
+      if (this.reduced) { this.complete(); return; }
+      if (this.focused) {
+        if (this.visible) this.start(true);
+        else { this.hasPlayed = false; this.syncPlayback(); }
+      } else {
+        this.playing = false;
+        this.hasPlayed = false;
+        this.finished = false;
+        this.scrubProgress = null;
+        this.wrapper.classList.remove("is-scrubbing");
+        if (this.timeline) this.timeline.pause().progress(0, true);
+        this.updateControl();
+        this.draw();
+      }
     }
 
     complete() {

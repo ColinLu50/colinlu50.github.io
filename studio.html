@@ -3,118 +3,263 @@ layout: default
 title: Studio
 navbar_title: Studio
 container_class: studio-shell
-custom_css: /assets/css/studio.css?v=20260917-shared-panel
-custom_js: /assets/js/studio.js?v=20260731-shared-trajectory
+custom_css: /assets/css/studio.css?v=20261209-left-stage
+custom_js: /assets/js/studio.js?v=20261209-smoked-titanium
 research_demos: true
 ---
 
 {% assign selected_papers = site.publications | sort: "date" | reverse | where: "studio_featured", true %}
 
-<main class="studio">
-  <section class="studio-hero">
-    <div class="studio-orb studio-orb-one" aria-hidden="true"></div>
-    <div class="studio-orb studio-orb-two" aria-hidden="true"></div>
-    <div class="studio-hero-copy studio-reveal">
-      <p class="studio-eyebrow">Ning Lu · AI Researcher</p>
-      <h1>I teach language agents<br><span>to think, act, and imagine.</span></h1>
-      <p class="studio-lede">
-        My research explores agentic reinforcement learning and world models—
-        building AI systems that learn through interaction, reason over long horizons,
-        and remain aligned along the way.
-      </p>
-      <div class="studio-actions">
-        <a class="studio-button studio-button-primary" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
-        <a class="studio-button studio-button-quiet" href="mailto:{{ site.data.profile.email }}">Start a conversation <span aria-hidden="true">↗</span></a>
+<div class="studio-progress" aria-hidden="true">
+  <span class="studio-progress-bar" data-studio-progress></span>
+</div>
+
+<main class="studio" data-studio-root>
+  <!-- ============================================================
+       ACT 1: SCULPTED STUDIO HERO + SCROLL-SCRUBBED CINEMA FRAME
+       ============================================================ -->
+  <section class="studio-hero" data-hero-section aria-label="Introduction">
+    <div class="studio-hero-ambient" aria-hidden="true"></div>
+    <div class="studio-container studio-hero-head">
+      <div class="studio-hero-left">
+        <p class="studio-eyebrow">Ning Lu &middot; Research Studio</p>
+        <h1 class="studio-hero-title">
+          <span class="studio-mask"><span class="studio-mask-inner" style="--delay: 0ms">Learning from</span></span>
+          <span class="studio-mask"><span class="studio-mask-inner studio-title-muted" style="--delay: 90ms">the world, guided by value.</span></span>
+        </h1>
+      </div>
+
+      <div class="studio-hero-right">
+        <p class="studio-lede">
+          Research Scientist at Ant Group (Ling Team) and HKUST Ph.D., building language agents that learn from environments, reason over long horizons, and stay aligned.
+        </p>
+        <div class="studio-actions">
+          <a class="studio-button studio-button-primary" href="#work">Explore research</a>
+          <a class="studio-button studio-button-quiet" href="mailto:{{ site.data.profile.email }}">Get in touch</a>
+        </div>
       </div>
     </div>
-    <div class="studio-scroll-cue" aria-hidden="true"><span></span> Scroll to explore</div>
-  </section>
 
-  <section class="studio-statement studio-section">
-    <div class="studio-reveal">
-      <p class="studio-kicker">A research philosophy</p>
-      <p class="studio-manifesto">
-        Intelligence is not only about producing an answer.
-        It is about understanding <em>what happens next.</em>
-      </p>
-    </div>
-    <div class="studio-pillars">
-      <article class="studio-pillar studio-reveal">
-        <span>01</span><h2>Agents</h2>
-        <p>Language models that use tools, learn from environments, and improve through experience.</p>
-      </article>
-      <article class="studio-pillar studio-reveal">
-        <span>02</span><h2>Worlds</h2>
-        <p>Models that anticipate consequences and turn imagination into better decisions.</p>
-      </article>
-      <article class="studio-pillar studio-reveal">
-        <span>03</span><h2>Alignment</h2>
-        <p>Methods that keep capable models safe, useful, and faithful as they adapt.</p>
-      </article>
-    </div>
-  </section>
+    <!-- Scroll-scrubbed Architectural Stage Frame (scales & opens with wheel) -->
+    <div class="studio-cinema-wrap" data-cinema-wrap>
+      <div class="studio-cinema-frame" data-cinema-frame>
+        <canvas class="studio-silk-canvas" data-studio-silk-canvas aria-hidden="true"></canvas>
+        <div class="studio-cinema-sheen" aria-hidden="true"></div>
 
-  <section class="studio-work studio-section" id="work">
-    <div class="studio-section-heading studio-reveal">
-      <p class="studio-kicker">Selected research</p>
-      <h2>Ideas, made concrete.</h2>
-      <p>Recent work across agent learning, reasoning, world modeling, and language-model safety.</p>
-    </div>
-    <div class="studio-paper-grid">
-      {% for paper in selected_papers limit: 5 %}
-      <article class="studio-paper studio-reveal" data-paper-viz="{{ paper.studio_viz }}">
-        <div class="studio-paper-visual">
-          {% include widgets/research_demo.html paper=paper %}
-        </div>
-        <div class="studio-paper-copy">
-          <p class="studio-paper-meta">{{ paper.pub_date }} · {{ paper.pub | default: paper.pub_post | strip_html }}</p>
-          <h3>{{ paper.title }}</h3>
-          {% assign paper_abstract = paper.abstract | strip %}
-          {% unless paper_abstract == empty %}<p>{{ paper.abstract }}</p>{% endunless %}
-          <div class="studio-paper-links">
-            {% for link in paper.links %}
-            {% if link[1].url %}
-            <a href="{{ link[1].url }}" target="{{ link[1].target }}" rel="noopener">{{ link[0] }} <span aria-hidden="true">↗</span></a>
-            {% else %}
-            <a href="{{ link[1] }}" target="_blank" rel="noopener">{{ link[0] }} <span aria-hidden="true">↗</span></a>
-            {% endif %}
-            {% endfor %}
+        <div class="studio-cinema-overlay">
+          <div class="studio-cinema-meta">
+            <span>01 &middot; Philosophy</span>
+            <span class="studio-mono" data-cinema-readout>Scroll to illuminate</span>
+          </div>
+
+          <p class="studio-manifesto" data-studio-lit-text>
+            Intelligence is not only about producing an answer. It is about <em data-accent="true">predicting the world,</em> acting with precision, and understanding <em data-accent="true">what happens next.</em>
+          </p>
+
+          <div class="studio-cinema-foot">
+            <span class="studio-cinema-meter">
+              <span class="studio-cinema-meter-fill" data-cinema-meter></span>
+            </span>
+            <span class="studio-cinema-caption">Agentic RL &middot; World Models &middot; Alignment</span>
           </div>
         </div>
-      </article>
-      {% endfor %}
-    </div>
-    <div class="studio-all-work studio-reveal">
-      <a href="{{ '/publications' | relative_url }}">View all publications <span aria-hidden="true">→</span></a>
-    </div>
-  </section>
-
-  <section class="studio-about studio-section">
-    <div class="studio-about-mark studio-reveal" aria-hidden="true">
-      <span>N</span><span>L</span>
-      <p>Research · 2026</p>
-    </div>
-    <div class="studio-about-copy studio-reveal">
-      <p class="studio-kicker">About Ning</p>
-      <h2>At the boundary of<br><em>reasoning and action.</em></h2>
-      <div class="studio-bio-source">{{ site.data.profile.short_bio }}</div>
-      <div class="studio-profile-links">
-        {% if site.data.profile.gscholar %}<a href="https://scholar.google.com/citations?user={{ site.data.profile.gscholar }}" target="_blank" rel="noopener">Google Scholar ↗</a>{% endif %}
-        {% if site.data.profile.github %}<a href="https://github.com/{{ site.data.profile.github }}" target="_blank" rel="noopener">GitHub ↗</a>{% endif %}
       </div>
     </div>
-    <div class="studio-facts studio-reveal">
-      <div><span>Degree</span><strong>Ph.D. in CSE</strong></div>
-      <div><span>Alma mater</span><strong>HKUST</strong></div>
-      <div><span>Current lens</span><strong>Agents × Worlds</strong></div>
+  </section>
+
+  <!-- ============================================================
+       ACT 2: STICKY SPLIT-SCREEN SCROLLYTELLING RESEARCH THEATER
+       (Wheel directly scrubs the real Konva/Canvas research demos)
+       ============================================================ -->
+  <section class="studio-work" id="work" data-work-theater aria-label="Selected research">
+    <div class="studio-container">
+      <header class="studio-section-head" data-scroll-reveal>
+        <div>
+          <h2>Ideas, in motion.</h2>
+        </div>
+        <p>Scroll through five recent works — each chapter drives its interactive visual abstract directly as you move.</p>
+      </header>
+
+      <div class="studio-theater-grid">
+        <!-- Left Sticky Enlarged Smoked-Titanium Gallery Stage -->
+        <aside class="studio-stage-column" aria-label="Interactive research visual stage">
+          <div class="studio-stage-sticky">
+            <div class="studio-stage-shell">
+              <div class="studio-stage-bar">
+                <div class="studio-stage-pills" role="tablist" aria-label="Select research visual">
+                  {% for paper in selected_papers limit: 5 %}
+                  <button
+                    type="button"
+                    class="studio-stage-pill{% if forloop.first %} is-active{% endif %}"
+                    data-stage-jump="{{ forloop.index0 }}"
+                    role="tab"
+                    aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                  >0{{ forloop.index }}</button>
+                  {% endfor %}
+                </div>
+                <span class="studio-stage-indicator studio-mono" data-stage-indicator>01 / 05</span>
+              </div>
+
+              <div class="studio-stage-bezel">
+                <div class="studio-stage-deck" data-stage-deck>
+                  {% for paper in selected_papers limit: 5 %}
+                  <div
+                    class="studio-stage-slide{% if forloop.first %} is-active{% endif %}"
+                    data-stage-slide="{{ forloop.index0 }}"
+                    data-paper-viz="{{ paper.studio_viz }}"
+                  >
+                    {% include widgets/research_demo.html paper=paper %}
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="studio-stage-caption">
+                <span class="studio-stage-caption-title" data-stage-caption-title>{{ selected_papers[0].title }}</span>
+                <span class="studio-stage-caption-hint">Scroll or hover canvas to scrub</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Scrolling Research Cards -->
+        <div class="studio-chapters" data-studio-chapters>
+          {% for paper in selected_papers limit: 5 %}
+          {% assign venue_raw = paper.pub | default: paper.pub_post | strip_html | strip %}
+          {% if venue_raw contains '(' and venue_raw contains ')' %}
+            {% assign venue_text = venue_raw | split: '(' | last | split: ')' | first | strip %}
+          {% else %}
+            {% assign venue_text = venue_raw %}
+          {% endif %}
+          <article
+            class="studio-chapter{% if forloop.first %} is-active{% endif %}"
+            data-chapter-index="{{ forloop.index0 }}"
+            data-paper-viz="{{ paper.studio_viz }}"
+          >
+            <div class="studio-chapter-top">
+              <span class="studio-chapter-num">0{{ forloop.index }}</span>
+              <span class="studio-chapter-meta">
+                <time datetime="{{ paper.pub_date }}">{{ paper.pub_date }}</time>
+                {% if venue_text != empty %}<span title="{{ venue_raw }}">{{ venue_text }}</span>{% endif %}
+              </span>
+            </div>
+
+            <h3>{{ paper.title }}</h3>
+
+            {% assign paper_abstract = paper.abstract | strip %}
+            {% unless paper_abstract == empty %}
+            <p class="studio-chapter-abstract">{{ paper.abstract }}</p>
+            {% endunless %}
+
+            <div class="studio-chapter-links">
+              {% for link in paper.links %}
+              {% if link[1].url %}
+              <a href="{{ link[1].url }}" target="{{ link[1].target | default: '_blank' }}" rel="noopener">{{ link[0] }} <span aria-hidden="true">&#8599;</span></a>
+              {% else %}
+              <a href="{{ link[1] }}" target="_blank" rel="noopener">{{ link[0] }} <span aria-hidden="true">&#8599;</span></a>
+              {% endif %}
+              {% endfor %}
+            </div>
+
+            <div class="studio-chapter-progress" aria-hidden="true">
+              <span class="studio-chapter-progress-fill" data-chapter-fill></span>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="studio-all-work" data-scroll-reveal>
+        <a class="studio-button studio-button-quiet" href="{{ '/publications' | relative_url }}">View all publications <span aria-hidden="true">&#8594;</span></a>
+      </div>
     </div>
   </section>
 
-  <section class="studio-finale">
-    <div class="studio-reveal">
-      <p class="studio-kicker">The next question</p>
-      <h2>What if an agent could<br>learn the world as it acts?</h2>
-      <a href="mailto:{{ site.data.profile.email }}">Let’s find out together <span aria-hidden="true">↗</span></a>
+  <!-- ============================================================
+       ACT 3: ARCHITECTURAL TITANIUM BENTO (PURE MATERIAL & TYPE)
+       ============================================================ -->
+  <section class="studio-bento-section" id="pillars" aria-label="Research focus and background">
+    <div class="studio-container">
+      <header class="studio-section-head" data-scroll-reveal>
+        <div>
+          <h2>Practice &amp; lineage.</h2>
+        </div>
+        <p>From foundational alignment research in academia to shipping post-trained agentic models at scale.</p>
+      </header>
+
+      <div class="studio-bento-grid">
+        <article class="studio-bento-card studio-bento-span-7 studio-bento-featured" data-bento-card>
+          <span class="studio-bento-bg-num" aria-hidden="true">01</span>
+          <div class="studio-bento-top">
+            <span class="studio-bento-kicker">Current Focus &middot; Ant Group, Ling Team</span>
+          </div>
+          <div class="studio-bento-body">
+            <h3>Agentic Terminal Coding</h3>
+            <p>Post-training coding agents to navigate real codebases, execute shell feedback loops, and generalize across complex engineering tasks. Contributed to <a href="https://huggingface.co/inclusionAI/Ling-3.1-flash" target="_blank" rel="noopener">Ling-3.1-flash</a> on Terminal-Bench 4.0.</p>
+          </div>
+        </article>
+
+        <article class="studio-bento-card studio-bento-span-5" data-bento-card>
+          <span class="studio-bento-bg-num" aria-hidden="true">02</span>
+          <div class="studio-bento-top">
+            <span class="studio-bento-kicker">RL &amp; World Models</span>
+          </div>
+          <div class="studio-bento-body">
+            <h3>Learning from interaction</h3>
+            <p>Co-training policy learning with environment dynamics (<a href="https://www.alphaxiv.org/abs/2606.02388" target="_blank" rel="noopener">PaW</a>), prompt-entropy selection (<a href="https://arxiv.org/pdf/2603.25184" target="_blank" rel="noopener">HIVE</a>), and problem-solving rewards.</p>
+          </div>
+        </article>
+
+        <article class="studio-bento-card studio-bento-span-5" data-bento-card>
+          <span class="studio-bento-bg-num" aria-hidden="true">03</span>
+          <div class="studio-bento-top">
+            <span class="studio-bento-kicker">Alignment &amp; Safety</span>
+          </div>
+          <div class="studio-bento-body">
+            <h3>Guided by value</h3>
+            <p>Preserving safety during fine-tuning (<a href="https://arxiv.org/pdf/2505.12038" target="_blank" rel="noopener">SafeDelta</a>) and probing model robustness through systematic red-teaming (<a href="https://arxiv.org/pdf/2305.10847" target="_blank" rel="noopener">SICO</a>).</p>
+          </div>
+        </article>
+
+        <article class="studio-bento-card studio-bento-span-7 studio-bento-lineage" data-bento-card>
+          <span class="studio-bento-bg-num" aria-hidden="true">04</span>
+          <div class="studio-bento-top">
+            <span class="studio-bento-kicker">Academic &amp; Lab Lineage</span>
+          </div>
+          <div class="studio-bento-body">
+            <dl class="studio-lineage-list">
+              <div>
+                <dt>Doctorate</dt>
+                <dd>Ph.D. in CSE, HKUST &mdash; advised by Prof. Cunsheng Ding, Prof. Qi Wang &amp; Prof. Ke Tang</dd>
+              </div>
+              <div>
+                <dt>Prior Labs</dt>
+                <dd>ByteDance Seed (Seed-2.0-lite RLVR, Doubao Voice Agent) &middot; Tencent Lightspeed &middot; Huawei 2012 Lab</dd>
+              </div>
+            </dl>
+            <div class="studio-inline-links">
+              {% if site.data.profile.gscholar %}<a href="https://scholar.google.com/citations?user={{ site.data.profile.gscholar }}" target="_blank" rel="noopener">Google Scholar &#8599;</a>{% endif %}
+              {% if site.data.profile.github %}<a href="https://github.com/{{ site.data.profile.github }}" target="_blank" rel="noopener">GitHub &#8599;</a>{% endif %}
+              <a href="{{ '/' | relative_url }}">Academic Homepage &#8599;</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ACT 4: SCULPTED WARM-HORIZON FINALE
+       ============================================================ -->
+  <section class="studio-finale" data-finale-section aria-label="Contact">
+    <div class="studio-finale-glow" data-finale-glow aria-hidden="true"></div>
+    <div class="studio-finale-line" data-finale-line aria-hidden="true"></div>
+    <div class="studio-container studio-finale-inner" data-scroll-reveal>
+      <h2>What if an agent could<br><span>learn the world as it acts?</span></h2>
+      <div class="studio-finale-actions">
+        <a class="studio-button studio-button-primary" href="mailto:{{ site.data.profile.email }}">Get in touch</a>
+        <a class="studio-button studio-button-quiet" href="{{ '/' | relative_url }}">Back to homepage</a>
+      </div>
     </div>
   </section>
 </main>

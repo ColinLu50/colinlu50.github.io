@@ -3,7 +3,7 @@ layout: default
 title : Publications
 navbar_title: Publications
 container_class: publications-shell
-custom_css: /assets/css/publications.css?v=20260731-editorial-v1
+custom_css: /assets/css/publications.css?v=20261224-editorial-polish
 view_switch: true
 body_attr: >-
   data-spy="scroll" data-target="#navbar-year" data-offset="100"
@@ -14,7 +14,7 @@ body_attr: >-
 <main class="publication-page" data-view-switch-root>
   <section class="publication-editorial" data-view-editorial>
     <header class="publication-editorial-header">
-      <h1>Publications</h1>
+      <h1>Publications<span class="publication-title-period" aria-hidden="true">.</span></h1>
       <p>Research on agentic reinforcement learning, world modeling, alignment, and red teaming.</p>
     </header>
 
@@ -27,15 +27,31 @@ body_attr: >-
     <div class="publication-year-groups">
       {% for year in pubs_by_year %}
       <section class="publication-year-group" id="editorial-year-{{ year.name }}">
-        <h2>{{ year.name }}</h2>
+        <h2>
+          <span>{{ year.name }}</span>
+          <small>{{ year.items | size }} {% if year.items.size == 1 %}paper{% else %}papers{% endif %}</small>
+        </h2>
         <div class="publication-editorial-list">
           {% for item in year.items %}
           {% assign item_abstract = item.abstract | strip %}
+          {% assign venue_raw = item.pub | default: item.pub_post | strip_html | strip %}
+          {% if venue_raw contains '(' and venue_raw contains ')' %}
+            {% assign venue_short = venue_raw | split: '(' | last | split: ')' | first | strip %}
+          {% else %}
+            {% assign venue_short = venue_raw %}
+          {% endif %}
+          {% assign pub_badge = item.pub_last | strip_html | strip %}
           <article class="publication-editorial-item">
             <div class="publication-editorial-copy">
-              {% if item.pub or item.pub_post or item.pub_last %}
-              <p class="publication-editorial-venue">{{ item.pub_pre }}{% if item.pub %}{{ item.pub }}{% endif %}{{ item.pub_post }} {{ item.pub_last }}</p>
-              {% endif %}
+              <div class="publication-editorial-meta">
+                <time class="publication-editorial-year" datetime="{{ item.pub_date }}">{{ item.pub_date | default: year.name }}</time>
+                {% if venue_short != empty %}
+                <span class="publication-editorial-venue" title="{{ venue_raw }}">{{ venue_short }}</span>
+                {% endif %}
+                {% if pub_badge != empty %}
+                <span class="publication-editorial-badge">{{ pub_badge }}</span>
+                {% endif %}
+              </div>
               <h3>{{ item.title }}</h3>
               <p class="publication-editorial-authors">{% include widgets/author_list.html authors=item.authors %}</p>
               {% unless item_abstract == empty %}

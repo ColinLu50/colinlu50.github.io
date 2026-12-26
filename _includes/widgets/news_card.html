@@ -1,47 +1,71 @@
 {% assign recent_news = site.news | sort: "date" | reverse %}
 {% assign news_years = recent_news | group_by_exp: "item", "item.date | date: '%Y'" %}
-<section class="home-section home-news home-reveal">
-  <header class="home-section-header">
-    <div>
-      <p class="home-section-kicker">Updates</p>
-      <h2>What’s new.</h2>
-    </div>
-  </header>
-
+<section class="home-section home-news home-reveal" id="news">
   <div class="home-news-browser" data-news-browser>
-    <div class="home-news-toolbar">
-      <div class="home-news-years" role="tablist" aria-label="Choose news year">
+    <header class="home-section-header home-news-head">
+      <div>
+        <h2>What’s new<span class="home-title-period" aria-hidden="true">.</span></h2>
+      </div>
+
+      <div class="home-news-years" role="tablist" aria-label="Filter updates by year">
+        <button
+          type="button"
+          role="tab"
+          id="news-tab-all"
+          data-news-year="all"
+          aria-controls="news-panel-all"
+          aria-selected="true"
+          tabindex="0"
+        >
+          <span class="home-news-year-label">All</span>
+        </button>
         {% for year in news_years %}
-        {% assign year_news_count = year.items | size %}
         <button
           type="button"
           role="tab"
           id="news-tab-{{ year.name }}"
           data-news-year="{{ year.name }}"
           aria-controls="news-panel-{{ year.name }}"
-          aria-label="Show {{ year.name }} news, {{ year_news_count }} update{% unless year_news_count == 1 %}s{% endunless %}"
-          aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
-          tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+          aria-selected="false"
+          tabindex="-1"
         >
           <span class="home-news-year-label">{{ year.name }}</span>
         </button>
         {% endfor %}
       </div>
-      {% assign first_news_year = news_years | first %}
-      {% assign first_news_count = first_news_year.items | size %}
-    </div>
+    </header>
 
-    <div class="home-news-stage">
+    <div class="home-news-stage" data-news-stage>
+      <div
+        class="home-news-panel is-active"
+        id="news-panel-all"
+        role="tabpanel"
+        aria-labelledby="news-tab-all"
+        data-news-panel="all"
+      >
+        <div class="home-news-list" data-news-deck tabindex="0" aria-label="All updates">
+          {% for item in recent_news %}
+          <article class="home-news-item" data-news-item>
+            <time datetime="{{ item.date | date_to_xmlschema }}">
+              <strong>{{ item.date | date: "%d" }}</strong>
+              <span>{{ item.date | date: "%b %Y" }}</span>
+            </time>
+            <div>{{ item.title }}</div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+
       {% for year in news_years %}
       <div
-        class="home-news-panel{% if forloop.first %} is-active{% endif %}"
+        class="home-news-panel"
         id="news-panel-{{ year.name }}"
         role="tabpanel"
         aria-labelledby="news-tab-{{ year.name }}"
         data-news-panel="{{ year.name }}"
-        {% unless forloop.first %}hidden{% endunless %}
+        hidden
       >
-        <div class="home-news-list" data-news-deck tabindex="0" aria-label="{{ year.name }} news archive">
+        <div class="home-news-list" data-news-deck tabindex="0" aria-label="{{ year.name }} updates">
           {% for item in year.items %}
           <article class="home-news-item" data-news-item>
             <time datetime="{{ item.date | date_to_xmlschema }}">
@@ -55,16 +79,8 @@
       </div>
       {% endfor %}
 
-      <div class="home-news-scroll-state" data-news-scroll-state aria-hidden="true">
-        <span class="home-news-scroll-number" data-news-scroll-current>01</span>
-        <span class="home-news-scroll-track" data-news-scroll-track>
-          <span class="home-news-scroll-cursor" data-news-scroll-cursor>
-            <span></span>
-          </span>
-        </span>
-        <span class="home-news-scroll-number" data-news-scroll-total>
-          {{ first_news_count | prepend: '0' | slice: -2, 2 }}
-        </span>
+      <div class="home-news-rail" data-news-rail aria-hidden="true" hidden>
+        <span class="home-news-rail-thumb" data-news-thumb></span>
       </div>
     </div>
   </div>

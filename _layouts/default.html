@@ -19,16 +19,17 @@
     <link rel="stylesheet" href="{{ page.custom_css | relative_url }}">
     {% endif %}
     {% if page.sky_scene %}
-    <link rel="stylesheet" href="{{ '/assets/css/sky-scene.css?v=20260921-flush-header' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/sky-scene.css?v=20261225-no-rebound' | relative_url }}">
     {% endif %}
     {% if page.research_demos %}
-    <link rel="stylesheet" href="{{ '/assets/css/research-demos.css?v=20260917-konva-panel' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/research-demos.css?v=20261224-layout-only' | relative_url }}">
     {% endif %}
     {% if page.sky_scene %}
     <!-- Flatten the first-load module waterfall; these URLs match the imports. -->
-    <link rel="modulepreload" href="{{ '/assets/js/sky-scene.js?v=20260920-light-motion' | relative_url }}">
-    <link rel="modulepreload" href="{{ '/assets/js/sky-renderer.js?v=20260920-light-motion' | relative_url }}">
-    <link rel="modulepreload" href="{{ '/assets/js/ant-renderer.js?v=20260920-light-motion' | relative_url }}">
+    <link rel="modulepreload" href="{{ '/assets/js/sky-scene.js?v=20261225-cloud-sea' | relative_url }}">
+    <link rel="modulepreload" href="{{ '/assets/js/sky-renderer.js?v=20261225-cloud-sea' | relative_url }}">
+    <link rel="modulepreload" href="{{ '/assets/js/ant-renderer.js?v=20261209-sky-dial' | relative_url }}">
+    <link rel="modulepreload" href="{{ '/assets/js/sky-motion.js?v=20261209-sky-dial' | relative_url }}">
     <link rel="modulepreload" href="{{ '/assets/js/vendor/three/three.module.min.js' | relative_url }}">
     <link rel="modulepreload" href="{{ '/assets/js/vendor/three/three.core.min.js' | relative_url }}">
     {% endif %}
@@ -46,13 +47,13 @@
     <script defer src="{{ '/assets/js/view-switch.js?v=20260731-single-v2' | relative_url }}"></script>
     {% endif %}
     {% if page.research_demos %}
-    <script defer src="{{ '/assets/js/research-loader.js?v=20260921-background' | relative_url }}" data-assets="{{ '/assets/js/' | relative_url }}"></script>
+    <script defer src="{{ '/assets/js/research-loader.js?v=20261224-prm-clear' | relative_url }}" data-assets="{{ '/assets/js/' | relative_url }}"></script>
     {% endif %}
     {% if page.custom_js %}
     <script defer src="{{ page.custom_js | relative_url }}"></script>
     {% endif %}
     {% if page.sky_scene %}
-    <script type="module" src="{{ '/assets/js/sky-scene.js?v=20260920-light-motion' | relative_url }}"></script>
+    <script type="module" src="{{ '/assets/js/sky-scene.js?v=20261225-cloud-sea' | relative_url }}"></script>
     {% endif %}
     <!-- Preserve dependency order while allowing HTML to render immediately. -->
     <script defer src="{{ '/assets/vendor/jquery-3.5.1/dist/jquery.min.js' | relative_url }}"></script>

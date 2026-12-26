@@ -1,46 +1,88 @@
 {% assign publications = include.publications %}
-<section class="home-section home-publications home-reveal" id="selected-work">
+<section class="home-section home-publications home-reveal" id="selected-work" data-research-section>
   <header class="home-section-header">
     <div>
-      <h2>{{ include.title | default: "Selected research" }}</h2>
+      <h2>{{ include.title | default: "Selected research" }}<span class="home-title-period" aria-hidden="true">.</span></h2>
     </div>
     <a class="home-section-link" href="{{ '/publications' | relative_url }}">View all <span aria-hidden="true">&#8599;</span></a>
   </header>
 
-  <div class="home-publication-grid">
-    {% for item in publications limit:include.limit %}
-    <article class="home-publication-item" data-paper-viz="{{ item.studio_viz }}">
-      {% if item.studio_viz %}
-      <div class="home-publication-visual">
-        {% include widgets/research_demo.html paper=item %}
+  <div class="home-research-theater" data-research-theater>
+    <!-- Left Scrollable Research Cards Aperture (outer-left dot spine, zero arrows) -->
+    <div class="home-research-cards-stage" data-research-cards-stage>
+      <div class="home-research-dots" data-research-dots role="tablist" aria-label="Select research paper">
+        {% for item in publications limit:include.limit %}
+        <button
+          type="button"
+          class="home-research-dot{% if forloop.first %} is-active{% endif %}"
+          data-research-dot="{{ forloop.index0 }}"
+          role="tab"
+          aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+          aria-label="Paper {{ forloop.index }}: {{ item.title | escape }}"
+        ></button>
+        {% endfor %}
       </div>
-      {% endif %}
 
-      <div class="home-publication-body">
-        {% assign publication_venue = item.pub | default: item.pub_post | strip_html %}
-        <div class="home-publication-topline">
-          <time class="home-publication-year" datetime="{{ item.pub_date }}" aria-label="Publication year {{ item.pub_date }}">
-            <span class="home-publication-year-value">{{ item.pub_date }}</span>
-          </time>
-          <div class="home-publication-venue">
-            <span class="home-publication-venue-label">{% if item.pub %}Published at{% else %}Status{% endif %}</span>
-            <strong class="home-publication-venue-name">{{ publication_venue }}</strong>
-          </div>
-        </div>
-        <h3>{{ item.title }}</h3>
-        <p class="home-publication-authors">{% include widgets/author_list.html authors=item.authors %}</p>
-
-        <div class="home-publication-links">
-          {% for link in item.links %}
-            {% if link[1].url %}
-              <a target="{{ link[1].target | default: '_blank' }}" rel="noopener" href="{{ link[1].url }}">{{ link[0] }} <span aria-hidden="true">&#8599;</span></a>
-            {% else %}
-              <a target="_blank" rel="noopener" href="{{ link[1] }}">{{ link[0] }} <span aria-hidden="true">&#8599;</span></a>
+      <div
+        class="home-research-cards"
+        data-research-cards
+        tabindex="0"
+        role="listbox"
+        aria-label="Selected research papers"
+      >
+        {% for item in publications limit:include.limit %}
+        {% assign publication_venue_raw = item.pub | default: item.pub_post | strip_html | strip %}
+        {% if publication_venue_raw contains '(' and publication_venue_raw contains ')' %}
+          {% assign publication_venue = publication_venue_raw | split: '(' | last | split: ')' | first | strip %}
+        {% else %}
+          {% assign publication_venue = publication_venue_raw %}
+        {% endif %}
+        <article
+          class="home-publication-item{% if forloop.first %} is-active{% endif %}"
+          data-paper-viz="{{ item.studio_viz }}"
+          data-research-card="{{ forloop.index0 }}"
+          role="option"
+          aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+        >
+          <div class="home-publication-meta">
+            <time class="home-publication-year-inline" datetime="{{ item.pub_date }}">{{ item.pub_date }}</time>
+            {% if publication_venue != empty %}
+            <span class="home-publication-venue-inline" title="{{ publication_venue_raw }}">{{ publication_venue }}</span>
             {% endif %}
+          </div>
+          <h3>{{ item.title }}</h3>
+          <p class="home-publication-authors">{% include widgets/author_list.html authors=item.authors %}</p>
+
+          <div class="home-publication-links">
+            {% for link in item.links %}
+              {% if link[1].url %}
+                <a target="{{ link[1].target | default: '_blank' }}" rel="noopener" href="{{ link[1].url }}">{{ link[0] }} <span aria-hidden="true">&#8599;</span></a>
+              {% else %}
+                <a target="_blank" rel="noopener" href="{{ link[1] }}">{{ link[0] }} <span aria-hidden="true">&#8599;</span></a>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right Primary Editorial Monitor ("TV") displaying the focused paper's live diagram -->
+    <div class="home-research-tv" data-research-focus-gated="true" aria-label="Interactive research diagram">
+      <div class="home-research-tv-bezel">
+        <div class="home-research-tv-screen" data-research-tv-screen>
+          {% for item in publications limit:include.limit %}
+          <div
+            class="home-research-tv-slide{% if forloop.first %} is-active{% endif %}"
+            data-research-slide="{{ forloop.index0 }}"
+            data-paper-viz="{{ item.studio_viz }}"
+            data-research-focused="{% if forloop.first %}true{% else %}false{% endif %}"
+          >
+            {% include widgets/research_demo.html paper=item %}
+          </div>
           {% endfor %}
         </div>
       </div>
-    </article>
-    {% endfor %}
+    </div>
   </div>
 </section>

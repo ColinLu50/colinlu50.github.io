@@ -1,0 +1,33 @@
+_data/profile.yml
+  s_65211e07518f6f::t_e1d1321e4beae8 72
+  s_65211e07518f6f::t_7953835aedf141 73
+  s_cab1da5bc02c93::t_f520b96903936d 28
+_publications/2027/2027-pub-AHDAgent.md
+  s_65211e07518f6f::t_16d91a011c2eb6 1-23
+_news/2026-news-ling-3-3-flash.md
+  s_65211e07518f6f::t_171a7d40e98954 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "107bb0505b7a235010e4053a3bb22578b2118309",
+  "prompts": {},
+  "sessions": {
+    "s_65211e07518f6f": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "088814a6-3740-40ea-91c8-d23bc6e8ef9e",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "ChengGu <ln555557@antgroup.com>"
+    },
+    "s_cab1da5bc02c93": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "a003a30e-f99b-4e8e-80c5-ddfbf3f947e8",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "ChengGu <ln555557@antgroup.com>"
+    }
+  }
+}

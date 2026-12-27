@@ -1,0 +1,22 @@
+_news/2026-news-phd-defense.md
+  s_65211e07518f6f::t_5d2eba6998571d 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "43eb99c7af2cd719ead93785a16a4d70c74cac82",
+  "prompts": {},
+  "sessions": {
+    "s_65211e07518f6f": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "088814a6-3740-40ea-91c8-d23bc6e8ef9e",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "ChengGu <ln555557@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_5d2eba6998571d": 12
+  }
+}

@@ -6,7 +6,7 @@ positions:
 - logo: /assets/images/photos/ant-group-ling-logo.svg
   name: Research Scientist · Ant Group, Ling Team
 - logo: /assets/images/photos/LOGO_UST.png  # Logo is optional
-  name: Ph.D. in CSE · Hong Kong University of Science and Technology
+  name: Ph.D. in CSE · The Hong Kong University of Science and Technology
 #- name: Position 2 without logo
 
 
@@ -39,9 +39,9 @@ portrait_caption: >-
   Photo Aligned. 😎
 
 education:
-- name: Hong Kong University of Science and Technology
+- name: The Hong Kong University of Science and Technology
   logo: /assets/images/photos/LOGO_UST.png
-  position: PhD in Computer Science and Engineering
+  position: Ph.D. in Computer Science and Engineering
   date: Sep. 2021 - Jul. 2026
 - name: Southern University of Science and Technology
   logo: /assets/images/photos/sustech_logo.png

@@ -1,0 +1,24 @@
+_data/profile.yml
+  s_65211e07518f6f::t_b5c97ef0ec741a 44
+  s_65211e07518f6f::t_285105a5086d36 9,42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "1830f04cf21b8433fcf135ec622fb51aed9cf7e3",
+  "prompts": {},
+  "sessions": {
+    "s_65211e07518f6f": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "088814a6-3740-40ea-91c8-d23bc6e8ef9e",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "ChengGu <ln555557@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_285105a5086d36": 7,
+    "t_b5c97ef0ec741a": 9
+  }
+}

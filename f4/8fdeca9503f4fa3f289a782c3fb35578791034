@@ -1,0 +1,37 @@
+_news/2026-news-phd-defense.md
+  s_cab1da5bc02c93::t_762515a8299976 4
+assets/css/home.css
+  s_cab1da5bc02c93::t_3a76827f3a30a4 806-844
+index.html
+  s_cab1da5bc02c93::t_ddfe1d49ed2f9d 7
+_data/profile.yml
+  s_cab1da5bc02c93::t_4f7b4806b8a546 45-47
+_includes/widgets/experience_card.html
+  s_cab1da5bc02c93::t_5bac85be74d8c4 20-25
+_includes/widgets/home_original.html
+  s_cab1da5bc02c93::t_444e52d32c0029 95-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "f48fdeca9503f4fa3f289a782c3fb35578791034",
+  "prompts": {},
+  "sessions": {
+    "s_cab1da5bc02c93": {
+      "agent_id": {
+        "tool": "antigravity",
+        "id": "a003a30e-f99b-4e8e-80c5-ddfbf3f947e8",
+        "model": "gemini-4-neon-xhigh"
+      },
+      "human_author": "ChengGu <ln555557@antgroup.com>"
+    }
+  },
+  "trace_turns": {
+    "t_3a76827f3a30a4": 53,
+    "t_444e52d32c0029": 53,
+    "t_4f7b4806b8a546": 53,
+    "t_5bac85be74d8c4": 53,
+    "t_762515a8299976": 53,
+    "t_ddfe1d49ed2f9d": 53
+  }
+}

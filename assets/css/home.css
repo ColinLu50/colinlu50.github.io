@@ -803,6 +803,45 @@ body:has(.home-page) footer {
 .home-timeline-heading time { color: var(--home-muted); font-size: .68rem; font-style: normal; white-space: nowrap; }
 .home-timeline-copy p { margin: .35rem 0 0; color: #5f5f67; font-size: .78rem; line-height: 1.5; }
 
+.home-timeline-copy .home-timeline-thesis {
+  margin-top: .28rem;
+  color: #6f6a62;
+  font-size: .76rem;
+  line-height: 1.48;
+}
+
+.home-timeline-thesis-label {
+  color: #7c766d;
+  font-weight: 560;
+}
+
+.home-timeline-thesis a {
+  color: #985033;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(152,80,51,.30);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+  transition: color .18s ease, text-decoration-color .18s ease;
+}
+
+.home-timeline-thesis a:hover {
+  color: #75402c;
+  text-decoration-color: #985033;
+}
+
+.home-timeline-thesis .home-link-arrow {
+  display: inline-block;
+  margin-left: .22rem;
+  font-size: .88em;
+  text-decoration: none;
+  transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+}
+
+.home-timeline-thesis a:hover .home-link-arrow {
+  transform: translate(2px, -2px);
+}
+
 .home-awards {
   margin-top: clamp(2rem, 5vw, 4rem);
   padding-top: 2.5rem;

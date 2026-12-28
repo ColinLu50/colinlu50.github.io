@@ -42,6 +42,9 @@ education:
 - name: The Hong Kong University of Science and Technology
   logo: /assets/images/photos/LOGO_UST.png
   position: Ph.D. in Computer Science and Engineering
+  thesis:
+    title: Towards Efficiently Building Trustworthy Language Models
+    url: /assets/files/Ning_Lu_HKUST_PhD_Thesis_2026.pdf
   date: Sep. 2021 - Jul. 2026
 - name: Southern University of Science and Technology
   logo: /assets/images/photos/sustech_logo.png

@@ -17,6 +17,12 @@
             <div class="home-timeline-heading"><strong>{{ item.name }}</strong><time>{{ item.date }}</time></div>
             {% if item.dept %}<p>{{ item.dept }}</p>{% endif %}
             <p>{{ item.position }}</p>
+            {% if item.thesis %}
+            <p class="home-timeline-thesis">
+              <span class="home-timeline-thesis-label">Thesis:</span>
+              <a href="{{ item.thesis.url | relative_url }}" target="_blank" rel="noopener">{{ item.thesis.title }}<span class="home-link-arrow" aria-hidden="true">&#8599;</span></a>
+            </p>
+            {% endif %}
           </div>
         </li>
         {% endfor %}
